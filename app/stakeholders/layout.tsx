@@ -3,9 +3,11 @@
 import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { OnboardingWizardModal } from '@/components/common/OnboardingWizardModal';
 
 export default function StakeholderLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const [wizardOpen, setWizardOpen] = React.useState<boolean>(false);
 
   const navLinks = [
     { href: '/stakeholders', label: 'Summary Dashboard', badge: 'Overview' },
@@ -89,6 +91,25 @@ export default function StakeholderLayout({ children }: { children: React.ReactN
             }}>
               Gazette 50742 Aligned
             </span>
+            <button
+              onClick={() => setWizardOpen(true)}
+              style={{
+                background: 'rgba(202, 236, 107, 0.15)',
+                border: '1px solid rgba(202, 236, 107, 0.4)',
+                color: '#caec6b',
+                padding: '6px 12px',
+                borderRadius: '6px',
+                fontSize: '11px',
+                fontWeight: 800,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px'
+              }}
+              title="Launch interactive platform walkthrough"
+            >
+              <span>🎓</span> System Tour
+            </button>
           </div>
         </div>
 
@@ -159,6 +180,7 @@ export default function StakeholderLayout({ children }: { children: React.ReactN
           <span>Confidential Stakeholder &amp; Investor Information</span>
         </div>
       </footer>
+      <OnboardingWizardModal isOpen={wizardOpen} onClose={() => setWizardOpen(false)} />
     </div>
   );
 }
