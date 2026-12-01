@@ -33,7 +33,7 @@ export default function ComplianceMatricesPage() {
           Regulatory Compliance Matrices: NATED Report 191 to Occupational Articulation
         </h1>
         <p style={{ fontSize: '15px', color: '#c5d8d3', lineHeight: 1.6, margin: 0, maxWidth: '960px' }}>
-          South Africa’s Government Gazette 50742 mandates that TVET colleges articulate students from legacy NATED N4–N6 certificates into occupational qualifications. The matrix below demonstrates exact Recognition of Prior Learning (RPL) recognition, required practical labs, and workplace logbook hours.
+          These illustrative curriculum crosswalks show proposed Recognition of Prior Learning comparisons and example practical or workplace evidence. They do not grant exemptions, establish formal replacements or set deadlines. Confirm the programme, cohort and recognition rules with an accredited provider.
         </p>
       </section>
 
@@ -42,7 +42,7 @@ export default function ComplianceMatricesPage() {
         <div style={{ display: 'flex', gap: '8px' }}>
           {[
             { id: 'all', label: 'All Crosswalks' },
-            { id: 'critical', label: 'Critical Urgency (Teach-Out 2026/27)' },
+            { id: 'critical', label: 'Demo: critical priority' },
             { id: 'urgent', label: 'Urgent Transition' },
             { id: 'moderate', label: 'Moderate' },
           ].map(f => (
@@ -76,10 +76,10 @@ export default function ComplianceMatricesPage() {
             <tr style={{ borderBottom: '1px solid rgba(255,255,255,0.2)', color: '#caec6b' }}>
               <th style={{ padding: '12px' }}>NATED Subject (Report 191)</th>
               <th style={{ padding: '12px' }}>Target Occupational Qualification</th>
-              <th style={{ padding: '12px' }}>RPL Exemption</th>
-              <th style={{ padding: '12px' }}>Mandatory Practical Labs</th>
+              <th style={{ padding: '12px' }}>Illustrative RPL match</th>
+              <th style={{ padding: '12px' }}>Example Practical Labs</th>
               <th style={{ padding: '12px' }}>Workplace Logbook</th>
-              <th style={{ padding: '12px' }}>Deadline</th>
+              <th style={{ padding: '12px' }}>Exam schedule context</th>
             </tr>
           </thead>
           <tbody>

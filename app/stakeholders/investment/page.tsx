@@ -26,7 +26,7 @@ export default function InvestmentScaffoldingPage() {
           Investment Scaffolding: Lowest Downside Risk, Highest Probability of Execution
         </h1>
         <p style={{ fontSize: '15px', color: '#c5d8d3', lineHeight: 1.6, margin: 0, maxWidth: '960px' }}>
-          We understand early-stage venture risk in South Africa. The Bridge5 investment model is explicitly engineered to minimize investor downside risk through milestone-gated capital releases, clear regulatory catalysts under Gazette 50742, and an unassailable compliance moat.
+          We understand early-stage venture risk in South Africa. The Bridge5 investment model is explicitly engineered to minimize investor downside risk through milestone-gated capital releases, staged validation during the NATED transition and review of applicable requirements.
         </p>
       </section>
 

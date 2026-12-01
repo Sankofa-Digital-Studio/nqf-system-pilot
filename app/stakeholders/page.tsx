@@ -46,7 +46,7 @@ export default function StakeholderDashboard() {
             </h1>
 
             <p style={{ fontSize: '16px', color: '#c5d8d3', lineHeight: 1.6, margin: 0 }}>
-              Government Gazette 50742 mandates the total phase-out of legacy NATED and pre-2009 qualifications by 2026–2027. Over <strong>50 Public TVET Colleges</strong> and <strong>1,200 private Skills Development Providers (SDPs)</strong> face immediate accreditation forfeiture without verified workplace logbooks and tripartite mentor sign-offs. Bridge5 delivers the auditable, offline-ready compliance and formative evidence system the market urgently requires.
+              South Africa is transitioning from NATED Report 191 to occupational qualifications. Under the <a href="https://www.swgc.co.za/wp-content/uploads/2025/10/TC-0134-B.pdf#page=2">amended DHET schedule</a>, the last N6 exams for eligible final cohorts are Trimester 1 of 2028 for Engineering and Semester 1 of 2029 for Business and Services. Bridge5 demonstrates practical evidence and staff handoffs; it does not confer accreditation or certify learners.
             </p>
           </div>
 
@@ -123,31 +123,31 @@ export default function StakeholderDashboard() {
             R450M ARR
           </div>
           <p style={{ margin: 0, fontSize: '13px', color: '#a6beb9', lineHeight: 1.5 }}>
-            50 Public TVET colleges and 1,200 private accredited SDPs requiring annual compliance software licenses.
+            Illustrative market-sizing assumption for TVET colleges and private training providers, not a licensing requirement or verified demand.
           </p>
         </div>
 
         <div style={{ background: '#0e2b26', border: '1px solid rgba(202,236,107,0.2)', borderRadius: '12px', padding: '24px' }}>
           <span style={{ fontSize: '11px', color: '#caec6b', textTransform: 'uppercase', fontWeight: 800 }}>
-            Regulatory Cliff Date
+            Final N6 examinations
           </span>
           <div style={{ fontSize: '32px', fontWeight: 900, color: '#ffffff', margin: '6px 0' }}>
-            30 June 2026
+            2028 / 2029
           </div>
           <p style={{ margin: 0, fontSize: '13px', color: '#a6beb9', lineHeight: 1.5 }}>
-            Final enrolment date under Gazette 50742. Teach-out concludes June 2027. Immediate adoption urgency.
+            Engineering: Trimester 1 of 2028. Business and Services: Semester 1 of 2029. The amended provision applies only to eligible final cohorts.
           </p>
         </div>
 
         <div style={{ background: '#0e2b26', border: '1px solid rgba(202,236,107,0.2)', borderRadius: '12px', padding: '24px' }}>
           <span style={{ fontSize: '11px', color: '#caec6b', textTransform: 'uppercase', fontWeight: 800 }}>
-            Live Pilot Proof
+            Simulated Pilot Evidence
           </span>
           <div style={{ fontSize: '32px', fontWeight: 900, color: '#ffffff', margin: '6px 0' }}>
             {totalLearners} Learners · {avgReadiness}%
           </div>
           <p style={{ margin: 0, fontSize: '13px', color: '#a6beb9', lineHeight: 1.5 }}>
-            {totalLoggedHours} logged workplace hours verified across 8 host employers (Datatec, BCX, Dimension Data, Vox).
+            {totalLoggedHours} example workplace hours in the demonstration dataset, not verified placements.
           </p>
         </div>
 
@@ -322,7 +322,7 @@ export default function StakeholderDashboard() {
             <div>
               <span style={{ fontSize: '20px' }}>📜</span>
               <h3 style={{ fontSize: '18px', fontWeight: 800, margin: '8px 0 6px 0', color: '#ffffff' }}>
-                Executive Briefing &amp; Gazette 50742 Case
+                Executive Briefing &amp; DHET Teach-Out
               </h3>
               <p style={{ fontSize: '13px', color: '#a6beb9', lineHeight: 1.5, margin: 0 }}>
                 Comprehensive analysis of the South African regulatory shift from legacy NATED Report 191 to Occupational Qualifications. The threat to TVET college revenue and why Bridge5 is their indispensable survival tool.
