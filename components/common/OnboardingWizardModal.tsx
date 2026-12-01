@@ -91,11 +91,15 @@ export function OnboardingWizardModal({ isOpen, onClose, onFinish }: OnboardingW
   const [dontShowAgain, setDontShowAgain] = React.useState<boolean>(false);
 
   React.useEffect(() => {
-    // Check local storage setting
-    const saved = localStorage.getItem('b5-tutorial-dismissed');
-    if (saved === 'true') {
-      setDontShowAgain(true);
-    }
+    // Restore the client preference after hydration, without a synchronous effect update.
+    const restore = window.setTimeout(() => {
+      try {
+        setDontShowAgain(window.localStorage.getItem('b5-tutorial-dismissed') === 'true');
+      } catch {
+        // The tour remains usable when browser storage is unavailable.
+      }
+    }, 0);
+    return () => window.clearTimeout(restore);
   }, []);
 
   if (!isOpen) return null;
