@@ -81,7 +81,7 @@ export function InvestorModal({ isOpen, onClose }: InvestorModalProps) {
             The Operating System for South Africa&apos;s Occupational Qualifications
           </h2>
           <p style={{ margin: 0, fontSize: '14px', color: '#556965', lineHeight: 1.6 }}>
-            Over 1,200 accredited Skills Development Providers (SDPs) and 50 TVET colleges face severe accreditation and grant-risk penalties as legacy unit standards sunset. Bridge5 automates QCTO Form 4 mapping, modular evidence tracking, and SETA audit readiness.
+            Training providers transitioning to occupational qualifications need to organise practical and workplace evidence. Bridge5 is a pilot, not an accreditation or grant eligibility decision. Bridge5 automates QCTO Form 4 mapping, modular evidence tracking, and SETA audit readiness.
           </p>
         </div>
 
