@@ -15,16 +15,16 @@ interface WizardStep {
 const WIZARD_STEPS: WizardStep[] = [
   {
     title: 'Welcome to Bridge5 Systems Support Pilot',
-    badge: 'Overview & Mandate',
+    badge: 'Pilot & Transition',
     icon: '🏛',
-    subtitle: 'NQF Level 5 Systems Support (SAQA 48573) · Gazette 50742 Compliance',
-    description: 'Bridge5 is South Africa’s purpose-built tripartite formative learning and compliance platform, designed to rescue TVET colleges and Skills Development Providers (SDPs) navigating the mandatory national phase-out of legacy qualifications.',
+    subtitle: 'Systems Support prototype · NATED Report 191 transition context',
+    description: 'Bridge5 demonstrates how learners, lecturers and workplace mentors can capture and hand off practical evidence during the transition to occupational qualifications.',
     bullets: [
-      'Gazette 50742 Deadline: Legacy qualification teach-out concludes in 2026–2027.',
+      'DHET’s amended timetable applies to eligible final cohorts. The last N6 exams are Trimester 1 of 2028 for Engineering and Semester 1 of 2029 for Business and Services.',
       'Tripartite Collaboration: Bridges the learner, TVET lecturer, and host employer mentor into a single auditable workflow.',
-      '80–90% High-Fidelity Simulation: Full offline-first capabilities, interactive labs, and automated statutory reporting.'
+      'The prototype uses simulated evidence to show practice labs, review and reporting workflows.'
     ],
-    callout: '💡 Key Insight: Over 50 public TVET colleges face imminent accreditation loss without verified workplace logbooks and tripartite sign-offs.'
+    callout: 'Bridge5 does not register or certify learners, grant exemptions or guarantee accreditation. See the Executive Briefing for the DHET sources.'
   },
   {
     title: 'Diagnostic Labs & Cognitive Reasoning Checks',
@@ -46,11 +46,11 @@ const WIZARD_STEPS: WizardStep[] = [
     subtitle: 'Host Employer Verification with SHA-256 Tamper-Evident Stamps',
     description: 'Occupational qualifications mandate genuine workplace experiential learning. Bridge5 replaces vulnerable paper logbooks with a mobile-friendly, tamper-evident digital tracking engine.',
     bullets: [
-      'Authentic Host Placements: Integrated with corporate host employers (Datatec, BCX, Dimension Data, Vox, Standard Bank).',
+      'The pilot uses synthetic placements to demonstrate the host-mentor workflow; employers shown are examples, not confirmed partners.',
       'One-Tap Mentor Sign-Off: Host employer mentors verify logged hours and job tasks in seconds via secure magic links.',
-      'SHA-256 Audit Trail: Every approved entry generates a cryptographic hash timestamped for zero-fraud compliance.'
+      'SHA-256 Audit Trail: Every approved entry generates a timestamped hash for the demo audit trail.'
     ],
-    callout: '💡 Key Insight: Pre-formats learner portfolios for immediate External Integrated Summative Assessment (EISA) admission.'
+    callout: '💡 Key Insight: The evidence format does not determine assessment admission.'
   },
   {
     title: 'Automated QCTO Form 4 & SETA Tranche Claims',
@@ -60,7 +60,7 @@ const WIZARD_STEPS: WizardStep[] = [
     description: 'Administrative delays and rejected paper claims strangle TVET college cash flows. Bridge5 automates regulatory compliance reporting with the touch of a button.',
     bullets: [
       'QCTO Form 4 Generator: Instantly cross-references knowledge modules, practical skills labs, and workplace experience.',
-      'NATED Report 191 Crosswalk: Maps legacy N4–N6 subject exemptions to Occupational Certificate 101408.',
+      'NATED Report 191 Crosswalk: Shows a proposed curriculum comparison. It does not award exemptions or establish a formal replacement.',
       'SETA Tranche Automation: Pre-packages verified milestone evidence, reducing claim turnaround from 10 months to 48 hours.'
     ],
     callout: '💡 Key Insight: Unlocks millions in delayed SETA Discretionary Grant tranches for participating education institutions.'
@@ -91,11 +91,15 @@ export function OnboardingWizardModal({ isOpen, onClose, onFinish }: OnboardingW
   const [dontShowAgain, setDontShowAgain] = React.useState<boolean>(false);
 
   React.useEffect(() => {
-    // Check local storage setting
-    const saved = localStorage.getItem('b5-tutorial-dismissed');
-    if (saved === 'true') {
-      setDontShowAgain(true);
-    }
+    // Restore the client preference after hydration, without a synchronous effect update.
+    const restore = window.setTimeout(() => {
+      try {
+        setDontShowAgain(window.localStorage.getItem('b5-tutorial-dismissed') === 'true');
+      } catch {
+        // The tour remains usable when browser storage is unavailable.
+      }
+    }, 0);
+    return () => window.clearTimeout(restore);
   }, []);
 
   if (!isOpen) return null;

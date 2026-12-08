@@ -139,8 +139,8 @@ export const TRANSITION_CROSSWALK_DATA: TransitionCrosswalkMapping[] = [
         logbookMilestone: 'Health & Safety Audit Register'
       }
     ],
-    gazetteNotice: 'Gazette No. 50742 (Ministerial Teach-Out Extension Notice)',
-    teachOutDeadline: '30 June 2027',
+    gazetteNotice: 'DHET Circular TC 0134(B)',
+    teachOutDeadline: 'See DHET schedule by programme, stream and level',
     urgency: 'critical'
   },
   {
@@ -185,8 +185,8 @@ export const TRANSITION_CROSSWALK_DATA: TransitionCrosswalkMapping[] = [
         logbookMilestone: 'CI/CD Pipeline Test Summary'
       }
     ],
-    gazetteNotice: 'Gazette No. 50742 (Ministerial Teach-Out Extension Notice)',
-    teachOutDeadline: '30 June 2027',
+    gazetteNotice: 'DHET Circular TC 0134(B)',
+    teachOutDeadline: 'See DHET schedule by programme, stream and level',
     urgency: 'urgent'
   },
   {
@@ -218,8 +218,8 @@ export const TRANSITION_CROSSWALK_DATA: TransitionCrosswalkMapping[] = [
         logbookMilestone: 'Workstation RMA Diagnostic Report'
       }
     ],
-    gazetteNotice: 'Gazette No. 49518 & 50742 (Phased Teach-Out Window)',
-    teachOutDeadline: '31 December 2026',
+    gazetteNotice: 'DHET Circular TC 0134(B)',
+    teachOutDeadline: 'Eligible Engineering N4: Trimester 3, 2026',
     urgency: 'critical'
   }
 ];

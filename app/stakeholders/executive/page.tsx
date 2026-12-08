@@ -19,47 +19,34 @@ export default function ExecutiveBriefingPage() {
             REGULATORY BRIEFING
           </span>
           <span style={{ color: '#a6beb9', fontSize: '13px' }}>
-            Government Gazette 50742 &amp; QCTO Circular 1 of 2024
+            DHET TVET Circular TC 0134(B)
           </span>
         </div>
         <h1 style={{ fontSize: '32px', fontWeight: 900, color: '#ffffff', margin: '0 0 12px 0', letterSpacing: '-0.5px' }}>
-          The South African TVET Transition Crisis: The Urgent Strategic Case for Bridge5
+          The South African TVET Transition and the Bridge5 Pilot
         </h1>
         <p style={{ fontSize: '15px', color: '#c5d8d3', lineHeight: 1.6, margin: 0, maxWidth: '960px' }}>
-          South Africa’s post-school education and training system is undergoing its largest structural overhaul since 1994. The Quality Council for Trades and Occupations (QCTO) and the Department of Higher Education and Training (DHET) have formally deregistered all legacy unit-standard and NATED (Report 191) qualifications. For TVET colleges and SDPs, survival is no longer an academic debate—it is an immediate operational compliance emergency.
+          South Africa is phasing out NATED Report 191 as it transitions to occupational qualifications. The amended DHET timetable describes the remaining examination opportunities for eligible final cohorts by stream and level.
         </p>
       </section>
 
       {/* Critical Regulatory Timeline */}
       <section style={{ background: '#0d2621', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '14px', padding: '28px' }}>
         <h2 style={{ fontSize: '20px', fontWeight: 900, color: '#caec6b', margin: '0 0 16px 0' }}>
-          1. The Regulatory Cliff: Key Milestones Under Gazette 50742
+          1. Final national examinations by stream and level
         </h2>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
-          <div style={{ background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '18px' }}>
-            <span style={{ fontSize: '11px', color: '#e66a6a', fontWeight: 900, textTransform: 'uppercase' }}>PAST DEADLINE</span>
-            <div style={{ fontSize: '20px', fontWeight: 900, color: '#ffffff', margin: '4px 0' }}>30 June 2024</div>
-            <p style={{ fontSize: '13px', color: '#a6beb9', margin: 0, lineHeight: 1.5 }}>
-              Last date of registration for all pre-2009 historical unit standards and legacy qualifications on the NQF.
-            </p>
-          </div>
-
-          <div style={{ background: 'rgba(202,236,107,0.08)', border: '1px solid rgba(202,236,107,0.3)', borderRadius: '10px', padding: '18px' }}>
-            <span style={{ fontSize: '11px', color: '#caec6b', fontWeight: 900, textTransform: 'uppercase' }}>CRITICAL ENROLMENT GATE</span>
-            <div style={{ fontSize: '20px', fontWeight: 900, color: '#caec6b', margin: '4px 0' }}>30 June 2026</div>
-            <p style={{ fontSize: '13px', color: '#c5d8d3', margin: 0, lineHeight: 1.5 }}>
-              Final date for any TVET college or SDP to legally enrol a student into a legacy NATED or unit-standard programme.
-            </p>
-          </div>
-
-          <div style={{ background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: '10px', padding: '18px' }}>
-            <span style={{ fontSize: '11px', color: '#8aa6a0', fontWeight: 900, textTransform: 'uppercase' }}>FINAL TEACH-OUT</span>
-            <div style={{ fontSize: '20px', fontWeight: 900, color: '#ffffff', margin: '4px 0' }}>30 June 2027</div>
-            <p style={{ fontSize: '13px', color: '#a6beb9', margin: 0, lineHeight: 1.5 }}>
-              Absolute teach-out and examination deadline. Any student uncompleted after this date receives no certificate.
-            </p>
-          </div>
+        <p style={{ color: '#c5d8d3', lineHeight: 1.6 }}>
+          This amended schedule applies to eligible final cohorts at colleges still transitioning. Colleges that already transitioned may not reopen NATED provision. The timetable is not permission for a new general intake.
+        </p>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(min(240px, 100%), 1fr))', gap: '16px' }}>
+          <div><strong>Engineering Studies</strong><ul><li>N4: Trimester 3, 2026</li><li>N5: Trimester 2, 2027</li><li>N6: Trimester 1, 2028</li></ul></div>
+          <div><strong>Business and Services Studies</strong><ul><li>N4: Semester 1, 2027</li><li>N5: Semester 1, 2028</li><li>N6: Semester 1, 2029</li></ul></div>
         </div>
+        <p style={{ color: '#c5d8d3', lineHeight: 1.6 }}>
+          DHET distinguishes QCTO N-level certificates for completion by 30 June 2026 from DHET Statements of Results for later completion. Those statements remain eligible toward the National N Diploma. The Minister’s reply lists 30 June 2029 as the final National N Diploma achievement date.
+        </p>
+        <p><a style={{ color: '#caec6b' }} href="https://www.swgc.co.za/wp-content/uploads/2025/10/TC-0134-B.pdf#page=2">DHET circular TC 0134(B)</a> · <a style={{ color: '#caec6b' }} href="https://pmg.org.za/committee-question/40372/">Minister’s parliamentary reply</a></p>
+        <p style={{ color: '#c5d8d3' }}>Bridge5 is a demonstration and does not certify learners, decide RPL or guarantee accreditation.</p>
       </section>
 
       {/* The 4 Systemic Weaknesses in the Current Post-School Ecosystem */}
@@ -91,7 +78,7 @@ export default function ExecutiveBriefingPage() {
               The Tripartite Verification Vacuum
             </h3>
             <p style={{ fontSize: '13px', color: '#a6beb9', margin: 0, lineHeight: 1.5 }}>
-              QCTO accreditation requires signed tripartite collaboration between the Learner, the TVET College Lecturer, and the Host Employer Mentor. Currently, these three stakeholders operate in completely disconnected silos with no single source of truth.
+              Bridge5 demonstrates a shared review workflow for the learner, lecturer and workplace mentor. Institutions must confirm the requirements for their specific qualification and cohort.
             </p>
           </div>
 

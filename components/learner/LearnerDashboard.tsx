@@ -166,7 +166,7 @@ export function LearnerDashboard({
                 Welcome back, {currentLearner.name}
               </h1>
               <p style={{ margin: '0 0 16px 0', fontSize: '14px', color: '#d8e5e2', lineHeight: 1.5 }}>
-                Enrolled under <strong style={{ color: '#ffffff' }}>Gazette 50742 Articulation Crosswalk</strong> with dual alignment to legacy SAQA 48573 and Occupational Certificate Computer Technician (101408).
+                Demo curriculum comparison: <strong style={{ color: '#ffffff' }}>SAQA 48573 and Occupational Certificate: Computer Technician (101408)</strong>. This does not indicate enrolment, credit or formal replacement.
               </p>
             </div>
 

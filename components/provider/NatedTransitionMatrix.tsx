@@ -47,18 +47,18 @@ export function NatedTransitionMatrix({ onOpenForm4, toast }: NatedTransitionMat
               borderRadius: '4px',
               letterSpacing: '0.6px'
             }}>
-              GOVERNMENT GAZETTE NO. 50742 DIRECTIVE
+              ILLUSTRATIVE CURRICULUM CROSSWALK
             </span>
             <span style={{ fontSize: '12px', color: '#556965', fontWeight: 600 }}>
-              Mandatory NATED Report 191 to QCTO Occupational Sub-Framework (OQSF) Migration
+              NATED Report 191 to occupational qualifications
             </span>
           </div>
           <h2 style={{ fontSize: '24px', fontWeight: 900, margin: '4px 0', color: '#16282e' }}>
             NATED-to-Occupational Articulation & Gap Bridge Engine
           </h2>
           <p style={{ margin: 0, fontSize: '13px', color: '#556965', maxWidth: '820px', lineHeight: 1.5 }}>
-            Automate curriculum crosswalking from legacy N4–N6 subjects to accredited QCTO Occupational Qualifications.
-            Determine Recognition of Prior Learning (RPL) theory credits, identify missing Practical (PSM) and Workplace (WEM) modules, and protect institution accreditation before teach-out cut-offs.
+            Compare legacy N4–N6 content with occupational curriculum examples.
+            Treat scores, modules and hours as planning examples. A provider must verify recognition and applicable programme or cohort requirements.
           </p>
         </div>
 
@@ -247,7 +247,7 @@ export function NatedTransitionMatrix({ onOpenForm4, toast }: NatedTransitionMat
               </strong>
             </div>
             <p style={{ fontSize: '12px', color: '#556965', margin: '0 0 10px', lineHeight: 1.4 }}>
-              Without authenticated host employer logbook sign-offs, learners cannot register for the EISA qualifier:
+              Example workplace evidence for discussion. Admission requirements must be confirmed with the responsible provider or assessment body:
             </p>
 
             <div style={{ display: 'grid', gap: '8px' }}>
