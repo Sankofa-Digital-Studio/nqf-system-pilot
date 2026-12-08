@@ -32,6 +32,10 @@ Start by agreeing a versioned evidence schema with both teams. Keep learner iden
 
 Run `node --test tests/bridge5-progress.test.cjs` from the checkout. It upgrades synthetic records from the prior migration and checks that grades, feedback, coverage, staff access and WIL drafts survive. It also checks retakes and stale draft writes without changing the local pilot database.
 
+## Planning and decisions
+
+[Bridge5 planning review and history](https://github.com/Sankofa-Digital-Studio/nqf-system-pilot/issues/5) is the maintained planning record. It links the historical versions and tracks verification and updates outside the code tree.
+
 ## Pilot boundary
 
 The signed-in workflow uses separate tables from the original synthetic operational records. The former role-switching API now returns a retirement response. Stakeholder materials and provider manifests remain supporting pilot material. Review the existing synthetic material before using it with a live audience. Prepare production account recovery and assignment administration, monitoring, retention and provider-approved assessment instruments before live learner onboarding.

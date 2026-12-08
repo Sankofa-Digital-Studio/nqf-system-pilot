@@ -11,7 +11,7 @@ export default function StakeholderLayout({ children }: { children: React.ReactN
 
   const navLinks = [
     { href: '/stakeholders', label: 'Summary Dashboard', badge: 'Overview' },
-    { href: '/stakeholders/executive', label: 'Executive Briefing', badge: 'Gazette 50742' },
+    { href: '/stakeholders/executive', label: 'Executive Briefing', badge: 'DHET Schedule' },
     { href: '/stakeholders/investment', label: 'Investment Scaffolding', badge: 'R300k Seed' },
     { href: '/stakeholders/funding-dossiers', label: 'SA Funding Dossiers', badge: 'TIA / SEDA / SEFA' },
     { href: '/stakeholders/sankofa-progress', label: 'Sankofa Studio Progress', badge: 'Runway & Burn' },
@@ -89,7 +89,7 @@ export default function StakeholderLayout({ children }: { children: React.ReactN
               fontSize: '11px',
               fontWeight: 800
             }}>
-              Gazette 50742 Aligned
+              Pilot Demonstration
             </span>
             <button
               onClick={() => setWizardOpen(true)}
@@ -176,7 +176,7 @@ export default function StakeholderLayout({ children }: { children: React.ReactN
       }}>
         <div style={{ maxWidth: '1200px', margin: '0 auto', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px' }}>
           <span>© 2026 Sankofa Digital Studio (Pty) Ltd. · Bridge5 NQF Systems Support Pilot</span>
-          <span>Aligned with QCTO Circular 1 of 2024 &amp; Government Gazette 50742</span>
+          <span>Demonstration only · Not a certification or accreditation decision</span>
           <span>Confidential Stakeholder &amp; Investor Information</span>
         </div>
       </footer>
