@@ -46,7 +46,7 @@ export function postgresBridge5(connectionString: string) {
     connectionTimeoutMillis: 8_000,
     types: {
       getTypeParser: (type, format) => type === types.builtins.INT8 && format !== 'binary'
-        ? value => {
+        ? (value: string) => {
             const result = Number(value);
             if (!Number.isSafeInteger(result)) throw new Error('Bridge5 database integer is out of range.');
             return result;
