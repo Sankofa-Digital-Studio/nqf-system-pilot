@@ -7,13 +7,15 @@ test('offline fallback preserves unrelated caches and does not serve cached work
   const listeners = {};
   const deleted = [];
   const cached = [];
+  let activatedEarly = false;
   const origin = 'https://bridge5.example';
   const self = {
     location: { origin },
     addEventListener: (name, callback) => { listeners[name] = callback; },
     clients: { claim() {} },
-    skipWaiting() {},
+    skipWaiting() { activatedEarly = true; },
     caches: {
+      keys: async () => ['bridge5-runtime-v1', 'unrelated-cache'],
       open: async () => ({ add: async path => cached.push(path) }),
       delete: async key => deleted.push(key),
     },
@@ -23,6 +25,7 @@ test('offline fallback preserves unrelated caches and does not serve cached work
   });
   const runLifecycle = name => new Promise(resolve => listeners[name]({ waitUntil: resolve }));
   await runLifecycle('install');
+  assert.equal(activatedEarly, true);
   await runLifecycle('activate');
   assert.deepEqual(deleted, ['bridge5-static-v1', 'bridge5-runtime-v1']);
   assert.ok(cached.length > 0);

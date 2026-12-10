@@ -47,7 +47,10 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     self.caches.open(STATIC_CACHE).then((cache) =>
       Promise.allSettled(PRECACHE_URLS.map((url) => cache.add(url)))
-    ).then(() => self.skipWaiting())
+    ).then(async () => {
+      const keys = await self.caches.keys();
+      if (LEGACY_CACHES.some((key) => keys.includes(key))) await self.skipWaiting();
+    })
   );
 });
 

@@ -7,3 +7,4 @@
 - Keep workspace pages and learner responses out of service worker storage.
 - Add a PostgreSQL path for Vercel, database readiness reporting, and build checks for the integration and preview branches.
 - Include a local synthetic webhook exercise for lecturer feedback. The exercise runs outside hosted deployments.
+- Update the framework and indirect dependencies to address high- and critical-severity advisories.
