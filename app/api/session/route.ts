@@ -31,7 +31,16 @@ export async function POST(request: Request) {
     const response = reply({ identity: result.identity });
     response.cookies.set(sessionCookie, result.token, cookieOptions(request, true));
     return response;
-  } catch {
+  } catch (error) {
+    if (process.env.VERCEL === '1') {
+      const code = error && typeof error === 'object' && 'code' in error ? error.code : undefined;
+      const failure = typeof code === 'string' && /^[A-Z0-9_]{2,50}$/.test(code) ? code : 'unknown';
+      console.error('Bridge5 sign-in failed', {
+        failure,
+        databaseConfigured: Boolean(process.env.BRIDGE5_DATABASE_URL),
+        timedOut: error instanceof Error && error.message === 'Connection terminated due to connection timeout',
+      });
+    }
     return reply({ message: 'Sign-in is temporarily unavailable.' }, 503);
   }
 }
