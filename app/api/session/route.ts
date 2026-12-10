@@ -23,7 +23,8 @@ export async function POST(request: Request) {
     return reply({ message: 'Enter your account email and password.' }, 400);
   }
   try {
-    const result = await signIn(input.email, input.password, request.headers.get('cf-connecting-ip') || 'local');
+    const ipHeader = process.env.VERCEL === '1' ? 'x-vercel-forwarded-for' : 'cf-connecting-ip';
+    const result = await signIn(input.email, input.password, request.headers.get(ipHeader) || 'local');
     if (result.status === 'limited') return reply({ message: 'Too many attempts. Wait ten minutes and try again.' }, 429);
     if (result.status === 'invalid') return reply({ message: 'The email or password did not match.' }, 401);
     await endSession(requestToken(request));

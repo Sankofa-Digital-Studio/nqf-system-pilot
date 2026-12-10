@@ -4,14 +4,18 @@ const { DatabaseSync } = require('node:sqlite');
 const { readFileSync } = require('node:fs');
 const { pbkdf2Sync, randomBytes, randomUUID } = require('node:crypto');
 const { resolve } = require('node:path');
+const { once } = require('node:events');
+const { createServer } = require('node:http');
 const Module = require('node:module');
 const ts = require('typescript');
 
 const sqlite = new DatabaseSync(':memory:');
 sqlite.exec(readFileSync('db/migrations/0003_bridge5_learning.sql', 'utf8'));
+let failStaffRefresh = false;
 
 
 function statement(query, params = []) {
+  if (failStaffRefresh && query.startsWith('SELECT t.id,t.activity,t.evidence')) throw new Error('Synthetic staff refresh failure');
   const sql = sqlite.prepare(query);
   return {
     bind: (...next) => statement(query, next),
@@ -152,3 +156,100 @@ async function main() {
   assert.equal((await read(learner, 'hardware.short')).status, 200);
 }
 test('upgrading and saving drafts preserves learner and staff progress', main);
+
+test('signed webhook travels from lecturer release to the local mock', async t => {
+  const { createMockReceiver, deliverPending, sign } = await import('../scripts/bridge5-webhook-pilot.mjs');
+  const learner = await login(issue('pilot-learner', 'learner', 'webhook'));
+  const lecturer = await login(issue('pilot-lecturer', 'lecturer', 'webhook'));
+  const outsider = await login(issue('pilot-outsider', 'lecturer', 'other-webhook'));
+  const seed = sqlite.prepare(`INSERT INTO bridge5_attempts
+    (id, learner_id, activity, answers, evidence, automatic, rubric, submitted, reviewed_at)
+    VALUES (?, ?, 'hardware.long', '[]', 'Synthetic job card evidence', 40, ?, ?, ?)`);
+  seed.run('pilot-historical', learner.id, '[20,20,20]', 1, 2);
+  seed.run('pilot-new', learner.id, null, 3, null);
+  sqlite.exec(readFileSync('db/bridge5-webhook-pilot.sql', 'utf8'));
+  const delivery = () => sqlite.prepare('SELECT * FROM bridge5_webhook_deliveries').all();
+  const review = { action: 'review', id: 'pilot-new', rubric: [20, 19, 17], review: 'Synthetic lecturer feedback for the pilot.' };
+  assert.equal((await write(learner, review)).status, 400);
+  assert.equal((await write(outsider, review)).status, 409);
+  assert.equal(delivery().length, 0);
+  const concurrent = await Promise.all([write(lecturer, review), write(lecturer, review)]);
+  assert.deepEqual(concurrent.map(({ status }) => status).sort(), [200, 409]);
+  assert.equal(delivery().length, 1);
+
+  const secret = randomBytes(32).toString('hex');
+  const receipts = new DatabaseSync(':memory:');
+  const receiver = createMockReceiver({ secret, receipts });
+  t.after(async () => { await new Promise(done => receiver.close(done)); receipts.close(); });
+  // Bind an ephemeral port, close it, then test the sender before the mock restarts.
+  receiver.listen(0, '127.0.0.1');
+  await once(receiver, 'listening');
+  const { port } = receiver.address();
+  await new Promise(done => receiver.close(done));
+  let currentTime = Date.now();
+  const logs = [];
+  const sender = { secret, port, log: entry => logs.push(JSON.parse(entry)), now: () => currentTime };
+  await deliverPending(sqlite, sender);
+  assert.equal(logs[0].result, 'network_error');
+  assert.equal(delivery()[0].outcome, 'pending');
+  const workspace = await (await read(learner)).json();
+  assert.equal(workspace.results.find(row => row.activity === 'hardware.long').review, review.review);
+
+  receiver.listen(port, '127.0.0.1');
+  await once(receiver, 'listening');
+  currentTime += 2000;
+  await deliverPending(sqlite, sender);
+  const [event] = delivery();
+  assert.equal(event.outcome, 'delivered');
+  assert.equal(event.attempts, 2);
+  const receiptIds = () => receipts.prepare('SELECT id FROM receipts').all().map(row => row.id);
+  assert.deepEqual(receiptIds(), [event.id]);
+  assert.deepEqual(Object.keys(logs[1]).sort(), ['attempt', 'elapsedMs', 'id', 'result']);
+
+  const url = `http://127.0.0.1:${port}/bridge5/feedback-released`;
+  const body = JSON.stringify({ id: event.id, type: 'bridge5.practical_feedback.released', version: 1, releasedAt: event.released_at });
+  const now = Math.floor(Date.now() / 1000);
+  const post = (payload, time, signature = sign(secret, time, body)) => fetch(url, {
+    method: 'POST', body: payload, headers: { 'x-bridge5-timestamp': String(time), 'x-bridge5-signature': signature },
+  });
+  assert.equal((await post(body, now)).status, 204);
+  assert.equal((await post(`${body} `, now)).status, 401);
+  assert.equal((await post(body, now - 301)).status, 401);
+  assert.equal((await post(body, now, '0'.repeat(64))).status, 401);
+  assert.deepEqual(receiptIds(), [event.id]);
+
+  seed.run('pilot-refresh-failure', learner.id, null, 4, null);
+  failStaffRefresh = true;
+  try {
+    assert.equal((await write(lecturer, { ...review, id: 'pilot-refresh-failure' })).status, 503);
+  } finally {
+    failStaffRefresh = false;
+  }
+  assert.equal(delivery().length, 2);
+  assert.equal((await write(lecturer, { ...review, id: 'pilot-refresh-failure' })).status, 409);
+  const lostAcknowledgement = createServer(async (request, response) => {
+    try {
+      const chunks = [];
+      for await (const chunk of request) chunks.push(chunk);
+      await fetch(url, { method: 'POST', body: Buffer.concat(chunks), headers: {
+        'x-bridge5-timestamp': request.headers['x-bridge5-timestamp'],
+        'x-bridge5-signature': request.headers['x-bridge5-signature'],
+      } });
+    } finally {
+      response.destroy();
+    }
+  });
+  lostAcknowledgement.listen(0, '127.0.0.1');
+  await once(lostAcknowledgement, 'listening');
+  try {
+    await deliverPending(sqlite, { ...sender, port: lostAcknowledgement.address().port });
+    assert.equal(logs.at(-1).result, 'network_error');
+    assert.equal(receiptIds().length, 2);
+  } finally {
+    await new Promise(done => lostAcknowledgement.close(done));
+  }
+  currentTime += 2000;
+  await deliverPending(sqlite, sender);
+  assert.equal(logs.at(-1).result, 'delivered');
+  assert.equal(receiptIds().length, 2);
+});

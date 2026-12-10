@@ -36,6 +36,33 @@ Run `node --test tests/bridge5-progress.test.cjs` from the checkout. It upgrades
 
 [Bridge5 planning review and history](https://github.com/Sankofa-Digital-Studio/nqf-system-pilot/issues/5) is the maintained planning record. It links the historical versions and tracks verification and updates outside the code tree.
 
+## Hosted pilot and installation
+
+GitHub Actions checks the Vinext and Next.js builds. `dev` is the integration branch, `preview` is the Vercel release candidate, and `main` is the production source. `/api/health` returns HTTP 200 when the required learner tables can be queried, or 503 when the workspace is unavailable. `/api/pilot` deliberately returns HTTP 410.
+
+Vercel uses a private PostgreSQL schema. Apply `db/postgres/0001_bridge5_private.sql` to the designated project and configure the server-only `BRIDGE5_DATABASE_URL` in the intended Vercel environment. Use an isolated preview database and synthetic accounts to verify sign-in, saving and resuming, lecturer review, and assessor access. Local Vinext uses D1.
+
+Install Bridge5 from a supported browser’s home-screen menu. Offline, Bridge5 shows a reconnect screen and may serve public static assets. Learner APIs and workspace pages require a connection. Resume from the last confirmed save after reconnecting.
+
+## Local feedback webhook pilot
+
+Start with a disposable local development checkout and provision only synthetic accounts and submissions. Follow the local review setup above, then install the pilot trigger into that same local D1 store.
+
+```powershell
+npx wrangler d1 execute site-creator-d1 --config scripts/wrangler.bridge5.local.json --local --persist-to .wrangler/state --file db/bridge5-webhook-pilot.sql
+```
+
+Set `BRIDGE5_WEBHOOK_PILOT` to `synthetic-local` and set `BRIDGE5_WEBHOOK_SECRET` to a random test secret of at least 32 characters in both terminals. Start the mock in one terminal and the sender in another. For the sender, pass the D1 `.sqlite` file created under `.wrangler/state` by the migration. The receipt database is separate.
+
+```powershell
+node scripts/bridge5-webhook-pilot.mjs mock .wrangler/pilot-receipts.sqlite
+node scripts/bridge5-webhook-pilot.mjs send <path-to-synthetic-d1-sqlite-file> --watch
+```
+
+Release practical feedback through the local lecturer interface. The sender reports the delivery outcome by event ID. The mock stores one receipt per event ID, including when the sender retries after losing an acknowledgement. Stop both processes and discard the disposable databases when finished. Keep the pilot trigger outside the normal migration chain.
+
+The command in the progress regression section also runs the signed localhost delivery test. That test calls the actual learning and session route handlers against a disposable in-memory D1-compatible database and makes real HTTP requests to the signed mock.
+
 ## Pilot boundary
 
 The signed-in workflow uses separate tables from the original synthetic operational records. The former role-switching API now returns a retirement response. Stakeholder materials and provider manifests remain supporting pilot material. Review the existing synthetic material before using it with a live audience. Prepare production account recovery and assignment administration, monitoring, retention and provider-approved assessment instruments before live learner onboarding.

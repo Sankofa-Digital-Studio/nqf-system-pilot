@@ -40,8 +40,8 @@ async function reserveLogin(email: string, ip: string) {
   const keys = await Promise.all([digest('account:' + email), digest('origin:' + ip)]);
   const result = await database.batch<{ attempts: number }>(keys.map(key => database.prepare(
     'INSERT INTO bridge5_login_limit(bucket,expires,attempts) VALUES(?,?,1) ' +
-    'ON CONFLICT(bucket) DO UPDATE SET attempts=CASE WHEN expires<=? THEN 1 ELSE MIN(attempts+1,1000) END, ' +
-    'expires=CASE WHEN expires<=? THEN excluded.expires ELSE expires END RETURNING attempts'
+    'ON CONFLICT(bucket) DO UPDATE SET attempts=CASE WHEN bridge5_login_limit.expires<=? THEN 1 WHEN bridge5_login_limit.attempts>=1000 THEN 1000 ELSE bridge5_login_limit.attempts+1 END, ' +
+    'expires=CASE WHEN bridge5_login_limit.expires<=? THEN excluded.expires ELSE bridge5_login_limit.expires END RETURNING attempts'
   ).bind(key, now + 600, now, now)));
   return Number(result[0].results[0]?.attempts) <= 8 && Number(result[1].results[0]?.attempts) <= 40;
 }

@@ -1,10 +1,7 @@
-const STATIC_CACHE = 'bridge5-static-v1';
-const RUNTIME_CACHE = 'bridge5-runtime-v1';
-const ALLOWED_CACHES = new Set([STATIC_CACHE, RUNTIME_CACHE]);
+const STATIC_CACHE = 'bridge5-static-v2';
+const LEGACY_CACHES = ['bridge5-static-v1', 'bridge5-runtime-v1'];
 
 const PRECACHE_URLS = [
-  '/',
-  '/offline',
   '/manifest.json',
   '/favicon.svg',
   '/favicon.ico',
@@ -13,7 +10,7 @@ const PRECACHE_URLS = [
 ];
 
 const STATIC_ASSET_PATTERN =
-  /^\/(_next\/static\/|assets\/|icons\/)|(\.(png|svg|ico|woff2?|css|js)$)|^\/manifest\.json$/i;
+  /^\/(?:_next\/static\/|icons\/|favicon\.(?:svg|ico)$|manifest\.json$)/i;
 
 const OFFLINE_FALLBACK_HTML = `<!DOCTYPE html>
 <html lang="en">
@@ -37,10 +34,10 @@ const OFFLINE_FALLBACK_HTML = `<!DOCTYPE html>
   <main>
     <div class="badge">B5</div>
     <h1>You are offline</h1>
-    <p>Bridge5 could not reach the network for this page. Your saved local drafts and checkpoints remain safe on this device.</p>
+    <p>Reconnect to open the workspace and resume from your last confirmed save.</p>
     <div class="actions">
       <button type="button" onclick="window.location.reload()">Retry connection</button>
-      <a href="/">Open cached workspace</a>
+      <a href="/">Open Bridge5</a>
     </div>
   </main>
 </body>
@@ -50,7 +47,7 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     self.caches.open(STATIC_CACHE).then((cache) =>
       Promise.allSettled(PRECACHE_URLS.map((url) => cache.add(url)))
-    )
+    ).then(() => self.skipWaiting())
   );
 });
 
@@ -62,15 +59,7 @@ self.addEventListener('message', (event) => {
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    self.caches
-      .keys()
-      .then((keys) =>
-        Promise.all(
-          keys
-            .filter((key) => !ALLOWED_CACHES.has(key))
-            .map((key) => self.caches.delete(key))
-        )
-      )
+    Promise.all(LEGACY_CACHES.map((key) => self.caches.delete(key)))
       .then(() => self.clients.claim())
   );
 });
@@ -98,33 +87,17 @@ self.addEventListener('fetch', (event) => {
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
-        .then((response) => {
-          if (response.ok && response.type === 'basic') {
-            const copy = response.clone();
-            self.caches
-              .open(RUNTIME_CACHE)
-              .then((cache) => cache.put(request, copy))
-              .catch(() => {});
-          }
-          return response;
-        })
-        .catch(async () => {
-          const cachedPage = await self.caches.match(request);
-          if (cachedPage) return cachedPage;
-          const offlineShell = await self.caches.match('/offline');
-          if (offlineShell) return offlineShell;
-          return new Response(OFFLINE_FALLBACK_HTML, {
+        .catch(() => new Response(OFFLINE_FALLBACK_HTML, {
             status: 503,
-            headers: { 'Content-Type': 'text/html; charset=utf-8' },
-          });
-        })
+            headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' },
+          }))
     );
     return;
   }
 
-  if (STATIC_ASSET_PATTERN.test(url.pathname)) {
+  if (['script', 'style', 'font', 'image', 'manifest'].includes(request.destination) && STATIC_ASSET_PATTERN.test(url.pathname)) {
     event.respondWith(
-      self.caches.match(request).then((cached) => {
+      self.caches.open(STATIC_CACHE).then((cache) => cache.match(request)).then((cached) => {
         if (cached) return cached;
         return fetch(request).then((response) => {
           if (response.ok && response.type === 'basic') {
