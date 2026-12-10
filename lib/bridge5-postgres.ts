@@ -1,4 +1,5 @@
 import { Pool, types, type PoolClient, type QueryResultRow } from 'pg';
+import { supabaseRootCa } from './supabase-root-ca';
 
 type Value = string | number | null;
 type Queryable = Pick<PoolClient, 'query'>;
@@ -37,12 +38,14 @@ class Statement {
 
 export function postgresBridge5(connectionString: string) {
   const connection = new URL(connectionString);
+  const usesSupabase = connection.hostname.endsWith('.pooler.supabase.com') ||
+    /^db\.[a-z0-9]+\.supabase\.co$/.test(connection.hostname);
   for (const setting of ['ssl', 'sslmode', 'sslcert', 'sslkey', 'sslrootcert', 'sslnegotiation']) {
     connection.searchParams.delete(setting);
   }
   const pool = new Pool({
     connectionString: connection.toString(),
-    ssl: { rejectUnauthorized: true },
+    ssl: { rejectUnauthorized: true, ...(usesSupabase && { ca: supabaseRootCa }) },
     max: 2,
     idleTimeoutMillis: 10_000,
     connectionTimeoutMillis: 8_000,
