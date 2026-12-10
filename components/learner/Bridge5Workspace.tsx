@@ -78,9 +78,9 @@ export function LearnerWorkspace({ request }: { request: Requester }) {
     finally { setBusy(false); }
   }
 
-  const module = modules.find(item => item.id === moduleId) ?? modules[0];
-  const latestWilVersion = state?.wilVersions?.[module.id] ?? null;
-  const wilEdit = wilEdits[module.id];
+  const studyModule = modules.find(item => item.id === moduleId) ?? modules[0];
+  const latestWilVersion = state?.wilVersions?.[studyModule.id] ?? null;
+  const wilEdit = wilEdits[studyModule.id];
   const canResumeBaseline = state?.activityDrafts.includes('baseline');
   const feedbackResults = state?.results.filter(result => !feedbackScope || result.activity.startsWith(feedbackScope + '.'));
   const rank = (result: Result) => result.score === null ? 2 : result.score < 75 && !result.practiceComplete ? 0 : result.score < benchmark ? 1 : 3;
@@ -120,15 +120,15 @@ export function LearnerWorkspace({ request }: { request: Requester }) {
               {modules.map((item, index) => <button key={item.id} type="button" aria-pressed={moduleId === item.id} onClick={() => setModuleId(item.id)}><span>{index + 1}. {item.title}</span><small>{state.read.includes(item.id) ? 'Reviewed' : item.stage}</small></button>)}
             </div>
             <section className="b5-card b5-module" aria-labelledby="module-title">
-              <p className="b5-label">{module.stage} · SAQA outcome {module.outcome}</p>
-              <h2 id="module-title">{module.title}</h2><p>{module.read}</p>
+              <p className="b5-label">{studyModule.stage} · SAQA outcome {studyModule.outcome}</p>
+              <h2 id="module-title">{studyModule.title}</h2><p>{studyModule.read}</p>
               <details><summary>Pause and reflect</summary><p>Write a neutral observation, one assumption and a way to test it. If you feel stuck, name one manageable action you can take next.</p></details>
-              <button className="b5-button b5-outline" type="button" disabled={busy || state.read.includes(module.id)} onClick={() => save({ action: 'read', module: module.id }, 'Study coverage updated.')}>{state.read.includes(module.id) ? 'Study note reviewed' : 'Mark study note reviewed'}</button>
+              <button className="b5-button b5-outline" type="button" disabled={busy || state.read.includes(studyModule.id)} onClick={() => save({ action: 'read', module: studyModule.id }, 'Study coverage updated.')}>{state.read.includes(studyModule.id) ? 'Study note reviewed' : 'Mark study note reviewed'}</button>
               <div className="b5-activity-list">
                 {lengths.map(length => {
-                  const id = module.id + '.' + length;
+                  const id = studyModule.id + '.' + length;
                   const result = state.results.find(candidate => candidate.activity === id);
-                  return <div key={length} className="b5-activity-row"><div><strong>{lengthLabels[length]}</strong><small>{duration[length]}{result && (result.score === null ? ' · Awaiting review' : ' · Latest ' + result.score + '%')}</small></div><button type="button" className="b5-button b5-outline" disabled={!baseline} onClick={() => { if (result?.score === null) { go('feedback'); setFeedbackScope(module.id); } else setOpen(id); }}>{result?.score === null ? 'View status' : state.activityDrafts.includes(id) ? 'Resume' : result ? 'Try again' : 'Open'}</button></div>;
+                  return <div key={length} className="b5-activity-row"><div><strong>{lengthLabels[length]}</strong><small>{duration[length]}{result && (result.score === null ? ' · Awaiting review' : ' · Latest ' + result.score + '%')}</small></div><button type="button" className="b5-button b5-outline" disabled={!baseline} onClick={() => { if (result?.score === null) { go('feedback'); setFeedbackScope(studyModule.id); } else setOpen(id); }}>{result?.score === null ? 'View status' : state.activityDrafts.includes(id) ? 'Resume' : result ? 'Try again' : 'Open'}</button></div>;
                 })}
               </div>
             </section>
@@ -150,19 +150,19 @@ export function LearnerWorkspace({ request }: { request: Requester }) {
           <div className="b5-heading"><h1>Plan your WIL evidence</h1><p>Turn your study coverage into a private work-integrated learning draft for future placement conversations.</p></div>
           <div className="b5-study">
             <div className="b5-module-list" role="group" aria-label="Evidence topics">{modules.map(item => <button key={item.id} type="button" aria-pressed={moduleId === item.id} onClick={() => setModuleId(item.id)}>{item.title}<small>{state.read.includes(item.id) ? 'Study note reviewed' : 'Study note pending'}</small></button>)}</div>
-            <WilDraft key={module.id} module={module} state={state} busy={busy}
-              draft={wilEdit?.draft ?? state.drafts[module.id] ?? ''}
+            <WilDraft key={studyModule.id} module={studyModule} state={state} busy={busy}
+              draft={wilEdit?.draft ?? state.drafts[studyModule.id] ?? ''}
               stale={!!wilEdit && wilEdit.version !== latestWilVersion}
               change={draft => setWilEdits(previous => {
-                const current = previous[module.id];
-                return { ...previous, [module.id]: { draft, version: current ? current.version : latestWilVersion } };
+                const current = previous[studyModule.id];
+                return { ...previous, [studyModule.id]: { draft, version: current ? current.version : latestWilVersion } };
               })}
               refresh={refresh} keepEdits={() => {
-                if (wilEdit) setWilEdits(previous => ({ ...previous, [module.id]: { ...wilEdit, version: latestWilVersion } }));
+                if (wilEdit) setWilEdits(previous => ({ ...previous, [studyModule.id]: { ...wilEdit, version: latestWilVersion } }));
                 setError('');
               }}
-              openStudy={() => go('study')} openFeedback={() => { go('feedback'); setFeedbackScope(module.id); }}
-              save={draft => save({ action: 'wil', module: module.id, draft, version: wilEdit?.version ?? null }, 'Private WIL draft saved.')} />
+              openStudy={() => go('study')} openFeedback={() => { go('feedback'); setFeedbackScope(studyModule.id); }}
+              save={draft => save({ action: 'wil', module: studyModule.id, draft, version: wilEdit?.version ?? null }, 'Private WIL draft saved.')} />
           </div>
         </>}
     </main>

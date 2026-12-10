@@ -117,10 +117,10 @@ export async function GET(request: Request) {
 async function saveLearnerAction(account: Account, input: Record<string, unknown>) {
   const db = learningDb();
   if (input.action === 'read' || input.action === 'wil') {
-    const module = allowedModule(input.module);
-    if (!module) return problem('Choose a study module.');
+    const studyModule = allowedModule(input.module);
+    if (!studyModule) return problem('Choose a study module.');
     if (input.action === 'read') {
-      await db.prepare('INSERT INTO bridge5_coverage(learner_id,module,read_at) VALUES(?,?,?) ON CONFLICT DO NOTHING').bind(account.id, module.id, Date.now()).run();
+      await db.prepare('INSERT INTO bridge5_coverage(learner_id,module,read_at) VALUES(?,?,?) ON CONFLICT DO NOTHING').bind(account.id, studyModule.id, Date.now()).run();
     } else {
       if (typeof input.draft !== 'string' || input.draft.length > 4000) return problem('Keep the draft within 4,000 characters.');
       const version = input.version ?? null;
@@ -130,7 +130,7 @@ async function saveLearnerAction(account: Account, input: Record<string, unknown
         'SELECT ?,?,?,? WHERE CAST(? AS BIGINT) IS NULL OR EXISTS(SELECT 1 FROM bridge5_wil WHERE learner_id=? AND module=? AND updated=?) ' +
         'ON CONFLICT(learner_id,module) DO UPDATE SET draft=excluded.draft,updated=CASE WHEN excluded.updated>bridge5_wil.updated THEN excluded.updated ELSE bridge5_wil.updated+1 END ' +
         'WHERE bridge5_wil.updated=?'
-      ).bind(account.id, module.id, input.draft.trim(), Date.now(), version, account.id, module.id, version, version).run();
+      ).bind(account.id, studyModule.id, input.draft.trim(), Date.now(), version, account.id, studyModule.id, version, version).run();
       if (!saved.meta.changes) return problem('A newer version of this WIL draft is saved. Compare it with your edits before saving again.', 409);
     }
     return reply(await learnerWorkspace(account));

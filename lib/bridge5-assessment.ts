@@ -89,12 +89,12 @@ export function activity(id: string) {
     }) };
   }
   const [moduleId, requestedLength, ...rest] = id.split('.');
-  const module = modules.find(candidate => candidate.id === moduleId);
+  const studyModule = modules.find(candidate => candidate.id === moduleId);
   const length = lengths.find(candidate => candidate === requestedLength);
-  if (!module || !length || rest.length) return null;
-  const selected = length === 'medium' ? questions(module) : transferItems(module, length);
-  const incident = length === 'medium' ? scenarios[module.id].incident : independentCases[module.id][length];
-  return { id, module, length, title: length === 'short' ? 'Knowledge check' : length === 'medium' ? 'Case decisions' : 'Practical evidence', tasks: selected.map(item => ({ ...item, section: module.title, incident })) };
+  if (!studyModule || !length || rest.length) return null;
+  const selected = length === 'medium' ? questions(studyModule) : transferItems(studyModule, length);
+  const incident = length === 'medium' ? scenarios[studyModule.id].incident : independentCases[studyModule.id][length];
+  return { id, module: studyModule, length, title: length === 'short' ? 'Knowledge check' : length === 'medium' ? 'Case decisions' : 'Practical evidence', tasks: selected.map(item => ({ ...item, section: studyModule.title, incident })) };
 }
 
 export function mark(id: string, raw: unknown) {
@@ -144,8 +144,8 @@ export function practiceFor(id: string, answers: unknown, rubric?: number[]) {
   for (const candidate of candidates) if (!firstBySection.has(candidate.section)) firstBySection.set(candidate.section, candidate);
   const first = [...firstBySection.values()];
   return [...first, ...candidates.filter(candidate => !first.includes(candidate))].slice(0, 4).map(({ section, concept, skill }) => {
-    const module = modules.find(item => item.title === section);
+    const studyModule = modules.find(item => item.title === section);
     const item = practiceBank[skill];
-    return { ...item, section, concept, prompt: module ? transferScenarios[module.id] + ' ' + item.prompt : item.prompt };
+    return { ...item, section, concept, prompt: studyModule ? transferScenarios[studyModule.id] + ' ' + item.prompt : item.prompt };
   });
 }

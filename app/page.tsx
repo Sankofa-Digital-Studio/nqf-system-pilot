@@ -187,15 +187,15 @@ function StaffWorkspace({ account, request }: { account: Identity; request: Requ
         )}
       </div>}
       {shown.length ? <ul className="b5-queue" aria-label="Practical evidence submissions">{shown.map(item => {
-        const module = modules.find(module => item.activity.startsWith(module.id + '.'));
+        const studyModule = modules.find(module => item.activity.startsWith(module.id + '.'));
         const assessorCount = state.assigned?.[item.id]?.length ?? 0;
         return <li className="b5-card b5-queue-row" key={item.id}>
-          <div><h2>{item.learner}</h2><p>{module?.title}</p></div>
+          <div><h2>{item.learner}</h2><p>{studyModule?.title}</p></div>
           <div><strong>{item.rubric ? 'Reviewed' : 'Awaiting review'}</strong>
             {account.role === 'lecturer' && item.rubric && <p>{assessorCount ? assessorCount + (assessorCount === 1 ? ' assessor assigned' : ' assessors assigned') : 'Ready to assign'}</p>}
             {!!item.similarity && <small>Matching evidence text</small>}
           </div>
-          <button type="button" className="b5-button b5-outline" onClick={() => { setSelectedId(item.id); setNotice(''); }} aria-label={'Open ' + (module?.title ?? 'practical') + ' evidence for ' + item.learner}>Open evidence</button>
+          <button type="button" className="b5-button b5-outline" onClick={() => { setSelectedId(item.id); setNotice(''); }} aria-label={'Open ' + (studyModule?.title ?? 'practical') + ' evidence for ' + item.learner}>Open evidence</button>
         </li>;
       })}</ul> : <section className="b5-card"><h2>{queue.length ? 'No submissions match this filter' : 'No submissions to view yet'}</h2>
         <p>{queue.length ? 'Choose another status to see more submissions.' : account.role === 'assessor' ? 'Reviewed evidence appears here when a lecturer assigns it to you.' : 'Practical evidence appears here when learners in your cohort submit it.'}</p></section>}
