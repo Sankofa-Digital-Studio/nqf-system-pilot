@@ -14,7 +14,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   applicationName: 'Bridge5',
   title: 'Bridge5 | NQF 5 Systems Support Pilot',
-  description: 'Evidence-led NQF 5 systems support learning and compliance readiness.',
+  description: 'Bridge5 formative IT Systems Support practice, feedback and private evidence drafts.',
   manifest: '/manifest.json',
   robots: {
     index: false,
