@@ -12,7 +12,16 @@ export async function GET() {
       'CROSS JOIN bridge5_activity_drafts CROSS JOIN bridge5_assessor_assignments LIMIT 0'
     ).all();
     return NextResponse.json({ status: 'ready' }, { headers });
-  } catch {
+  } catch (error) {
+    if (process.env.VERCEL === '1') {
+      const code = error && typeof error === 'object' && 'code' in error ? error.code : undefined;
+      const failure = typeof code === 'string' && /^[A-Z0-9_]{2,50}$/.test(code) ? code : 'unknown';
+      console.error('Bridge5 health check failed', {
+        failure,
+        databaseConfigured: Boolean(process.env.BRIDGE5_DATABASE_URL),
+        timedOut: error instanceof Error && error.message === 'Connection terminated due to connection timeout',
+      });
+    }
     return NextResponse.json({ status: 'unavailable' }, { status: 503, headers });
   }
 }
