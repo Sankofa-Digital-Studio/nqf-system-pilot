@@ -25,7 +25,7 @@ export function LearnerDashboard({
   onOpenForm4
 }: LearnerDashboardProps) {
   const [topicOpen, setTopicOpen] = React.useState<boolean>(false);
-  const [activePanel, setActivePanel] = React.useState<string>('pathway');
+  const [activePanel, setActivePanel] = React.useState<string>('');
   const [selectedLearnerId, setSelectedLearnerId] = React.useState<string>('lrn-thando');
   const [logbookModalOpen, setLogbookModalOpen] = React.useState<boolean>(false);
 
@@ -85,17 +85,8 @@ export function LearnerDashboard({
   };
 
   return (
-    <div style={{ maxWidth: '1240px', margin: '0 auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
-      {/* Top Welcome & Balanced Command Grid - No Dead Space, Coherent Numbers */}
-      <section style={{
-        background: 'linear-gradient(135deg, #124d43 0%, #0d342e 100%)',
-        color: '#ffffff',
-        borderRadius: '16px',
-        padding: '28px 32px',
-        boxShadow: '0 8px 30px rgba(18, 77, 67, 0.15)',
-        display: 'grid',
-        gap: '24px'
-      }}>
+    <div className="pilot-learner-dashboard">
+      <section className="pilot-learner-hero" aria-labelledby="pilot-learner-welcome">
         {/* Top Meta Bar */}
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '12px', borderBottom: '1px solid rgba(255,255,255,0.12)', paddingBottom: '16px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px', flexWrap: 'wrap' }}>
@@ -118,11 +109,9 @@ export function LearnerDashboard({
             </span>
           </div>
 
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <label style={{ fontSize: '11px', color: '#a6beb9', textTransform: 'uppercase', fontWeight: 700 }}>
-              Simulate Candidate:
-            </label>
-            <select
+          <div className="pilot-learner-candidate">
+            <label htmlFor="pilot-learner-candidate">Simulate candidate</label>
+            <select id="pilot-learner-candidate"
               value={selectedLearnerId}
               onChange={(e) => {
                 const nextId = e.target.value;
@@ -152,23 +141,67 @@ export function LearnerDashboard({
           </div>
         </div>
 
-        {/* Two-Column Balanced Hero: Candidate Work Context (Left) + Formative Readiness Audit (Right) */}
-        <div style={{
-          display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(340px, 1fr))',
-          gap: '24px',
-          alignItems: 'stretch'
-        }}>
+        <h2 id="pilot-learner-welcome">Welcome back, {currentLearner.name}</h2>
+        <div className="pilot-learner-next">
+          <div style={{ display: 'grid', gap: '3px', maxWidth: '680px' }}>
+            <span style={{ fontSize: '11px', fontWeight: 800, color: '#124d43', letterSpacing: '0.6px', textTransform: 'uppercase' }}>
+              {nextAction.stage}
+            </span>
+            <h3 style={{ fontSize: '19px', fontWeight: 900, margin: 0, color: '#16282e' }}>
+              {nextAction.label}
+            </h3>
+            <p style={{ fontSize: '13px', color: '#556965', margin: '2px 0 0 0', lineHeight: 1.4 }}>
+              {nextAction.copy}
+            </p>
+            <span style={{ fontSize: '11px', color: '#506861', fontStyle: 'italic' }}>
+              {nextAction.meta}
+            </span>
+          </div>
+
+          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
+            <button
+              onClick={() => route(nextAction.view)}
+              style={{
+                background: '#124d43',
+                color: '#caec6b',
+                border: 'none',
+                borderRadius: '10px',
+                padding: '12px 22px',
+                fontSize: '13px',
+                fontWeight: 900,
+                cursor: 'pointer',
+                boxShadow: '0 4px 14px rgba(18, 77, 67, 0.25)',
+                whiteSpace: 'normal'
+              }}
+            >
+              {nextAction.label} →
+            </button>
+            <button
+              onClick={() => setLogbookModalOpen(true)}
+              style={{
+                background: '#f4f7f6',
+                color: '#124d43',
+                border: '1px solid #cfdad6',
+                borderRadius: '10px',
+                padding: '12px 18px',
+                fontSize: '12px',
+                fontWeight: 800,
+                cursor: 'pointer',
+                whiteSpace: 'normal'
+              }}
+            >
+              📋 Workplace Logbook ({currentLearner.logbookHours}/200 hrs)
+            </button>
+          </div>
+        </div>
+        <details className="pilot-learner-details">
+          <summary>Placement and readiness details</summary>
+          <div className="pilot-learner-context">
           {/* Left Column: Candidate & Workplace Placement Info */}
           <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between' }}>
-            <div>
-              <h1 style={{ fontSize: '30px', fontWeight: 900, margin: '0 0 10px 0', letterSpacing: '-0.5px' }}>
-                Welcome back, {currentLearner.name}
-              </h1>
               <p style={{ margin: '0 0 16px 0', fontSize: '14px', color: '#d8e5e2', lineHeight: 1.5 }}>
                 Demo curriculum comparison: <strong style={{ color: '#ffffff' }}>SAQA 48573 and Occupational Certificate: Computer Technician (101408)</strong>. This does not indicate enrolment, credit or formal replacement.
               </p>
-            </div>
 
             {/* Workplace Logbook Card */}
             <div style={{
@@ -273,75 +306,12 @@ export function LearnerDashboard({
             </div>
           </div>
         </div>
-
-        {/* Dynamic Next Action Banner - Seamlessly Attached, No Dead Space */}
-        <div style={{
-          background: '#ffffff',
-          color: '#16282e',
-          borderRadius: '14px',
-          padding: '20px 24px',
-          display: 'flex',
-          justifyContent: 'space-between',
-          alignItems: 'center',
-          gap: '24px',
-          boxShadow: '0 8px 24px rgba(0,0,0,0.12)',
-          flexWrap: 'wrap'
-        }}>
-          <div style={{ display: 'grid', gap: '3px', maxWidth: '680px' }}>
-            <span style={{ fontSize: '11px', fontWeight: 800, color: '#124d43', letterSpacing: '0.6px', textTransform: 'uppercase' }}>
-              {nextAction.stage}
-            </span>
-            <h3 style={{ fontSize: '19px', fontWeight: 900, margin: 0, color: '#16282e' }}>
-              {nextAction.label}
-            </h3>
-            <p style={{ fontSize: '13px', color: '#556965', margin: '2px 0 0 0', lineHeight: 1.4 }}>
-              {nextAction.copy}
-            </p>
-            <span style={{ fontSize: '11px', color: '#8aa6a0', fontStyle: 'italic' }}>
-              {nextAction.meta}
-            </span>
-          </div>
-
-          <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', alignItems: 'center' }}>
-            <button
-              onClick={() => setLogbookModalOpen(true)}
-              style={{
-                background: '#f4f7f6',
-                color: '#124d43',
-                border: '1px solid #cfdad6',
-                borderRadius: '10px',
-                padding: '12px 18px',
-                fontSize: '12px',
-                fontWeight: 800,
-                cursor: 'pointer',
-                whiteSpace: 'nowrap'
-              }}
-            >
-              📋 Workplace Logbook ({currentLearner.logbookHours}/200 hrs)
-            </button>
-            <button
-              onClick={() => route(nextAction.view)}
-              style={{
-                background: '#124d43',
-                color: '#caec6b',
-                border: 'none',
-                borderRadius: '10px',
-                padding: '12px 22px',
-                fontSize: '13px',
-                fontWeight: 900,
-                cursor: 'pointer',
-                boxShadow: '0 4px 14px rgba(18, 77, 67, 0.25)',
-                whiteSpace: 'nowrap'
-              }}
-            >
-              {nextAction.label} →
-            </button>
-          </div>
-        </div>
+        </details>
       </section>
 
-      {/* 4 Executive Metric Cards */}
-      <section style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: '16px' }}>
+      <section aria-labelledby="pilot-learner-progress">
+        <h2 id="pilot-learner-progress" className="pilot-learner-section-title">Your progress</h2>
+        <div className="pilot-learner-progress">
         <MetricCard
           label="Practice Lab Evidence"
           value={state.labComplete ? "1 / 1 Met" : "In Progress"}
@@ -370,6 +340,7 @@ export function LearnerDashboard({
           badge={state.signals.length > 0 ? "Review Needed" : "Clean Audit"}
           status={state.signals.length > 0 ? "developing" : "secure"}
         />
+        </div>
       </section>
 
       {/* Structured Progression Accordions */}
