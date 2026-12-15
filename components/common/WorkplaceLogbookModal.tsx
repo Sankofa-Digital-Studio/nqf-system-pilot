@@ -74,10 +74,11 @@ export function WorkplaceLogbookModal({
         background: '#ffffff',
         borderRadius: '16px',
         maxWidth: '820px',
+        minWidth: 0,
         width: '100%',
         maxHeight: '90vh',
         overflowY: 'auto',
-        padding: '28px',
+        padding: 'clamp(14px, 4vw, 28px)',
         boxShadow: '0 24px 48px rgba(0,0,0,0.2)',
         border: '1px solid #dce5e2'
       }} onClick={e => e.stopPropagation()}>
@@ -124,7 +125,7 @@ export function WorkplaceLogbookModal({
           padding: '16px 20px',
           marginBottom: '20px',
           display: 'grid',
-          gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 220px), 1fr))',
           gap: '14px'
         }}>
           <div>
@@ -157,8 +158,9 @@ export function WorkplaceLogbookModal({
         </div>
 
         {/* Task Log Table */}
-        <div style={{ border: '1px solid #e1e8e5', borderRadius: '10px', overflow: 'hidden', marginBottom: '20px' }}>
-          <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '13px' }}>
+        <div role="region" aria-label="Workplace logbook entries" tabIndex={0}
+          style={{ border: '1px solid #e1e8e5', borderRadius: '10px', overflowX: 'auto', marginBottom: '20px' }}>
+          <table style={{ width: '100%', minWidth: '620px', borderCollapse: 'collapse', fontSize: '13px' }}>
             <thead>
               <tr style={{ background: '#f5f8f6', borderBottom: '1px solid #e1e8e5', textAlign: 'left' }}>
                 <th style={{ padding: '12px 16px', fontWeight: 800, color: '#556965' }}>Module & Task</th>
