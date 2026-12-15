@@ -1,7 +1,14 @@
 import Link from 'next/link';
+import * as requestHeaders from 'next/headers';
+import { redirect } from 'next/navigation';
+import { getSession, sessionCookie } from '@/lib/bridge5-auth';
 import { ReactNode } from 'react';
 
-export default function AdminLayout({ children }: { children: ReactNode }) {
+export default async function AdminLayout({ children }: { children: ReactNode }) {
+  const { cookies } = requestHeaders as unknown as { cookies?: () => Promise<{ get(name: string): { value: string } | undefined }> };
+  const cookie = cookies ? (await cookies()).get(sessionCookie)?.value : undefined;
+  const account = await getSession(cookie).catch(() => null);
+  if (account?.role !== 'provider') redirect('/');
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column', background: 'var(--paper, #f5f7f3)' }}>
       <header style={{
