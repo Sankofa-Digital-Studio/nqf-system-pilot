@@ -105,7 +105,6 @@ export function OnboardingWizardModal({ isOpen, onClose, onFinish }: OnboardingW
   if (!isOpen) return null;
 
   const totalSteps = WIZARD_STEPS.length;
-  const currentStep = WIZARD_STEPS[currentStepIndex];
   const progressPercent = Math.round(((currentStepIndex + 1) / totalSteps) * 100);
 
   function handleNext() {
@@ -165,9 +164,9 @@ export function OnboardingWizardModal({ isOpen, onClose, onFinish }: OnboardingW
           maxHeight: 'calc(100dvh - 40px)',
           boxShadow: '0 24px 60px rgba(0, 0, 0, 0.6)',
           color: '#ffffff',
-          overflowY: 'auto',
-          display: 'flex',
-          flexDirection: 'column',
+          overflow: 'hidden',
+          display: 'grid',
+          gridTemplateRows: 'auto auto auto minmax(0, 1fr) auto',
           position: 'relative'
         }}
         onClick={(e) => e.stopPropagation()}
@@ -185,19 +184,25 @@ export function OnboardingWizardModal({ isOpen, onClose, onFinish }: OnboardingW
         </div>
 
         {/* Header with Title and Close Button */}
-        <div style={{ padding: '24px 28px 16px 28px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
+        <div style={{ padding: 'clamp(12px, 4vw, 24px) clamp(12px, 4vw, 28px) 16px', display: 'flex', gap: '10px', justifyContent: 'space-between', alignItems: 'center', borderBottom: '1px solid rgba(255, 255, 255, 0.08)' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{
-              background: '#caec6b',
-              color: '#124d43',
-              fontSize: '11px',
-              fontWeight: 900,
-              padding: '3px 8px',
-              borderRadius: '4px',
-              textTransform: 'uppercase'
-            }}>
-              {currentStep.badge}
-            </span>
+            <div style={{ display: 'grid', minWidth: 0 }}>
+              {WIZARD_STEPS.map((step, index) => (
+                <span key={step.title} aria-hidden={index !== currentStepIndex} style={{
+                  gridArea: '1 / 1',
+                  visibility: index === currentStepIndex ? 'visible' : 'hidden',
+                  background: '#caec6b',
+                  color: '#124d43',
+                  fontSize: '11px',
+                  fontWeight: 900,
+                  padding: '3px 8px',
+                  borderRadius: '4px',
+                  textTransform: 'uppercase'
+                }}>
+                  {step.badge}
+                </span>
+              ))}
+            </div>
             <span style={{ fontSize: '13px', color: '#a6beb9', fontWeight: 700 }}>
               Step {currentStepIndex + 1} of {totalSteps} ({progressPercent}%)
             </span>
@@ -233,79 +238,103 @@ export function OnboardingWizardModal({ isOpen, onClose, onFinish }: OnboardingW
               key={idx}
               onClick={() => setCurrentStepIndex(idx)}
               style={{
-                width: idx === currentStepIndex ? '28px' : '10px',
+                width: '22px',
                 height: '8px',
                 borderRadius: '999px',
                 background: idx === currentStepIndex ? '#caec6b' : (idx < currentStepIndex ? 'rgba(202,236,107,0.5)' : 'rgba(255,255,255,0.2)'),
                 border: 'none',
                 cursor: 'pointer',
-                transition: 'all 0.25s ease'
+                transition: 'background-color 0.25s ease'
               }}
+              aria-current={idx === currentStepIndex ? 'step' : undefined}
               aria-label={`Jump to step ${idx + 1}: ${step.title}`}
             />
           ))}
         </div>
 
-        {/* Main Content Body */}
-        <div style={{ padding: '24px 32px', display: 'flex', flexDirection: 'column', gap: '16px' }}>
-          <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px' }}>
-            <div style={{
-              fontSize: '32px',
-              background: 'rgba(202, 236, 107, 0.12)',
-              border: '1px solid rgba(202, 236, 107, 0.3)',
-              borderRadius: '12px',
-              width: '56px',
-              height: '56px',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              flexShrink: 0
-            }}>
-              {currentStep.icon}
-            </div>
-            <div>
-              <h2 style={{ fontSize: '22px', fontWeight: 900, color: '#ffffff', margin: '0 0 4px 0', letterSpacing: '-0.3px' }}>
-                {currentStep.title}
-              </h2>
-              <div style={{ fontSize: '13px', color: '#caec6b', fontWeight: 700 }}>
-                {currentStep.subtitle}
-              </div>
-            </div>
-          </div>
+        {/* All panels share one grid cell so the longest step sets its size. */}
+        <div style={{ display: 'grid', minWidth: 0, minHeight: 0 }}>
+          {WIZARD_STEPS.map((step, index) => {
+            const active = index === currentStepIndex;
+            return (
+              <section
+                key={step.title}
+                aria-hidden={!active}
+                inert={!active}
+                style={{
+                  gridArea: '1 / 1',
+                  minHeight: 0,
+                  minWidth: 0,
+                  overflowY: 'auto',
+                  overscrollBehavior: 'contain',
+                  visibility: active ? 'visible' : 'hidden',
+                  padding: 'clamp(12px, 4vw, 24px) clamp(12px, 5vw, 32px)',
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '16px',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'flex-start', gap: '16px' }}>
+                  <div style={{
+                    fontSize: '32px',
+                    background: 'rgba(202, 236, 107, 0.12)',
+                    border: '1px solid rgba(202, 236, 107, 0.3)',
+                    borderRadius: '12px',
+                    width: '56px',
+                    height: '56px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0
+                  }}>
+                    {step.icon}
+                  </div>
+                  <div>
+                    <h2 style={{ fontSize: '22px', fontWeight: 900, color: '#ffffff', margin: '0 0 4px 0', letterSpacing: '-0.3px' }}>
+                      {step.title}
+                    </h2>
+                    <div style={{ fontSize: '13px', color: '#caec6b', fontWeight: 700 }}>
+                      {step.subtitle}
+                    </div>
+                  </div>
+                </div>
 
-          <p style={{ fontSize: '14px', color: '#c5d8d3', lineHeight: 1.6, margin: 0 }}>
-            {currentStep.description}
-          </p>
+                <p style={{ fontSize: '14px', color: '#c5d8d3', lineHeight: 1.6, margin: 0 }}>
+                  {step.description}
+                </p>
 
-          {/* Bulleted Highlights */}
-          <div style={{ background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '10px', padding: '16px 20px' }}>
-            <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '13px', color: '#e6f0ed', lineHeight: 1.6 }}>
-              {currentStep.bullets.map((b, i) => (
-                <li key={i} style={{ marginBottom: i < currentStep.bullets.length - 1 ? '6px' : 0 }}>
-                  {b}
-                </li>
-              ))}
-            </ul>
-          </div>
+                {/* Bulleted Highlights */}
+                <div style={{ background: 'rgba(0,0,0,0.2)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '10px', padding: '16px 20px' }}>
+                  <ul style={{ margin: 0, paddingLeft: '18px', fontSize: '13px', color: '#e6f0ed', lineHeight: 1.6 }}>
+                    {step.bullets.map((b, i) => (
+                      <li key={i} style={{ marginBottom: i < step.bullets.length - 1 ? '6px' : 0 }}>
+                        {b}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
-          {/* Callout Box */}
-          <div style={{
-            background: 'rgba(202, 236, 107, 0.08)',
-            borderLeft: '4px solid #caec6b',
-            borderRadius: '6px',
-            padding: '10px 14px',
-            fontSize: '12px',
-            color: '#caec6b',
-            fontWeight: 600,
-            lineHeight: 1.5
-          }}>
-            {currentStep.callout}
-          </div>
+                {/* Callout Box */}
+                <div style={{
+                  background: 'rgba(202, 236, 107, 0.08)',
+                  borderLeft: '4px solid #caec6b',
+                  borderRadius: '6px',
+                  padding: '10px 14px',
+                  fontSize: '12px',
+                  color: '#caec6b',
+                  fontWeight: 600,
+                  lineHeight: 1.5
+                }}>
+                  {step.callout}
+                </div>
+              </section>
+            );
+          })}
         </div>
 
         {/* Footer with Controls and Checkbox */}
         <div style={{
-          padding: '20px 28px',
+          padding: 'clamp(10px, 3vw, 20px) clamp(12px, 4vw, 28px)',
           background: 'rgba(0, 0, 0, 0.3)',
           borderTop: '1px solid rgba(255, 255, 255, 0.08)',
           display: 'flex',
@@ -334,10 +363,10 @@ export function OnboardingWizardModal({ isOpen, onClose, onFinish }: OnboardingW
           </label>
 
           {/* Navigation Buttons */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            {currentStepIndex > 0 && (
-              <button
-                onClick={handlePrev}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '10px', width: 'min(100%, 13rem)' }}>
+            <button
+              onClick={handlePrev}
+              disabled={currentStepIndex === 0}
                 style={{
                   background: 'rgba(255, 255, 255, 0.08)',
                   color: '#ffffff',
@@ -346,12 +375,12 @@ export function OnboardingWizardModal({ isOpen, onClose, onFinish }: OnboardingW
                   padding: '9px 16px',
                   fontSize: '13px',
                   fontWeight: 700,
-                  cursor: 'pointer'
+                  cursor: currentStepIndex === 0 ? 'default' : 'pointer',
+                  opacity: currentStepIndex === 0 ? .5 : 1,
                 }}
               >
                 ← Back
               </button>
-            )}
 
             <button
               onClick={handleNext}
@@ -367,7 +396,7 @@ export function OnboardingWizardModal({ isOpen, onClose, onFinish }: OnboardingW
                 boxShadow: '0 4px 12px rgba(202, 236, 107, 0.3)'
               }}
             >
-              {currentStepIndex === totalSteps - 1 ? 'Get Started / Explore Pilot ✓' : 'Next Step →'}
+              {currentStepIndex === totalSteps - 1 ? 'Finish' : 'Next →'}
             </button>
           </div>
         </div>
