@@ -2,9 +2,9 @@ name: CI
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, dev, preview]
   push:
-    branches: [main]
+    branches: [main, dev, preview]
   workflow_dispatch:
     inputs:
       retain-build:
@@ -44,6 +44,8 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Lint
         run: npm run lint
+      - name: Bridge5 regressions
+        run: node --test tests/*.test.cjs
       - name: Type-check
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm exec -- tsc --noEmit --incremental false

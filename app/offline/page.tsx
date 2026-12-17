@@ -86,10 +86,8 @@ export default function OfflinePage() {
             color: '#526569',
           }}
         >
-          This page has not been cached yet, and Bridge5 could not reach the
-          network. Your saved device-local drafts and assessment checkpoints
-          remain intact in browser storage and will sync when connectivity
-          returns.
+          Bridge5 could not reach the network. Reconnect to open the workspace
+          and resume from your last confirmed save.
         </p>
 
         <div
@@ -133,7 +131,7 @@ export default function OfflinePage() {
               justifyContent: 'center',
             }}
           >
-            Open cached workspace
+            Open Bridge5
           </Link>
         </div>
       </section>

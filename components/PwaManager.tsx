@@ -193,8 +193,8 @@ export default function PwaManager() {
           }}
         >
           <p style={{ margin: 0, fontSize: '12px', lineHeight: 1.5 }}>
-            A newer version of Bridge5 is ready. Your saved local drafts stay
-            intact.
+            A newer version of Bridge5 is ready. Save your current work before
+            reloading.
           </p>
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px' }}>
             <button
@@ -259,7 +259,7 @@ export default function PwaManager() {
               Install Bridge5
             </strong>
             <span style={{ display: 'block', fontSize: '11px', color: '#526569' }}>
-              Quick offline-ready access on this device
+              Open Bridge5 from your home screen
             </span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
