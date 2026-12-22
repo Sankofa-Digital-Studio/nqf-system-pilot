@@ -58,6 +58,7 @@ require.extensions['.ts'] = (module, filename) => module._compile(
   filename
 );
 
+const health = require('../app/api/health/route.ts');
 const session = require('../app/api/session/route.ts');
 const learning = require('../app/api/learning/route.ts');
 const { activity, practiceFor } = require('../lib/bridge5-assessment.ts');
@@ -96,6 +97,19 @@ const submit = (credential, id, missed = [], evidence, requestId = randomUUID())
   evidence,
 });
 
+test('offline schema returns an explicit hold and unauthenticated requests stay private', async () => {
+  // Synthetic only. At this point the fixture has not yet applied the activity draft migration.
+  const unavailable = await health.GET();
+  assert.equal(unavailable.status, 503);
+  assert.equal(unavailable.headers.get('cache-control'), 'no-store');
+  assert.deepEqual(await unavailable.json(), { status: 'unavailable' });
+  for (const response of [await read(), await write(undefined, { action: 'read', module: 'hardware' })]) {
+    assert.equal(response.status, 401);
+    assert.equal(response.headers.get('cache-control'), 'private, no-store');
+    assert.deepEqual(await response.json(), { message: 'Sign in to continue.' });
+  }
+});
+
 async function main() {
   const learner = await login(issue('old-learner', 'learner', 'prior'));
   const other = await login(issue('other-learner', 'learner', 'prior'));
@@ -119,6 +133,26 @@ async function main() {
   sqlite.exec(readFileSync('db/migrations/0004_bridge5_activity_drafts.sql','utf8'));
   sqlite.exec(readFileSync('db/migrations/0004_bridge5_activity_drafts.sql','utf8'));
   assert.deepEqual(snapshot(),previous,'Migration or replay changed an existing record');
+  const ready = await health.GET();
+  assert.equal(ready.status, 200);
+  assert.deepEqual(await ready.json(), { status: 'ready' });
+  assert.equal(ready.headers.get('cache-control'), 'no-store');
+
+  const outside = await login(issue('other-lecturer', 'lecturer', 'elsewhere'));
+  const unassigned = await login(issue('unassigned-assessor', 'assessor', 'prior'));
+  for (const person of [outside, unassigned]) {
+    const response = await read(person);
+    assert.equal(response.status, 200);
+    assert.deepEqual((await response.json()).queue, []);
+  }
+  assert.equal((await read(learner, undefined, {account:other.id})).status, 401);
+  assert.equal((await read(provider, 'baseline')).status, 403);
+  const aggregate = await (await read(provider)).json();
+  assert.deepEqual(Object.keys(aggregate), ['counts']);
+  const activityView = await (await read(learner, 'baseline')).json();
+  for (const task of activityView.activity.tasks) {
+    assert.equal(Object.hasOwn(task,'key'), false);
+  }
   assert.equal((await read(learner,'hardware.short')).status,200);
   const start = await (await read(learner)).json();
   assert.deepEqual(start.read,['hardware']);
