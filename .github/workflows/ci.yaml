@@ -13,8 +13,6 @@ on:
         default: false
   issues:
     types: [opened, edited]
-  pull_request_target:
-    types: [opened]
 
 permissions: {}
 
@@ -126,16 +124,14 @@ jobs:
 
   greeting:
     name: Welcome first-time contributors
-    if: (github.event_name == 'issues' || github.event_name == 'pull_request_target') && github.event.action == 'opened' && github.actor != 'dependabot[bot]'
+    if: github.event_name == 'issues' && github.event.action == 'opened' && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
       issues: write
-      pull-requests: write
     steps:
       # This job handles metadata only. It never checks out pull-request code.
       - uses: actions/first-interaction@v1
         with:
           repo-token: ${{ github.token }}
           issue-message: "Thanks for opening your first Bridge5 issue. For bugs, please include the module, steps to reproduce, and what you expected to happen."
-          pr-message: "Thanks for your first Bridge5 pull request. Please describe what changed and how you verified it."
