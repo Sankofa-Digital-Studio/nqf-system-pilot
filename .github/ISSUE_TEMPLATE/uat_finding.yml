@@ -1,0 +1,25 @@
+name: Bridge5 acceptance finding
+description: Record an acceptance result using only synthetic data.
+title: "[UAT] "
+body:
+  - type: markdown
+    attributes:
+      value: Never include real names, credentials, learner data or authenticated URLs.
+  - type: input
+    id: build
+    attributes:
+      label: Commit and environment
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Device, OS and browser
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Synthetic role, steps, expected and actual result
+    validations:
+      required: true

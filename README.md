@@ -68,3 +68,12 @@ The command in the progress regression section also runs the signed localhost de
 The signed-in workflow uses separate tables from the original synthetic operational records. The former role-switching API now returns a retirement response. Stakeholder materials and provider manifests remain supporting pilot material. Review the existing synthetic material before using it with a live audience. Prepare production account recovery and assignment administration, monitoring, retention and provider-approved assessment instruments before live learner onboarding.
 
 The lecturer guide is available in [Markdown](docs/bridge5-lecturer-guide.md).
+
+## Build and recover a Preview
+
+GitHub holds the source, migrations and tests. The local development server reads
+the D1 binding from scripts/wrangler.bridge5.local.json. Its placeholder ID is for
+local use only. Vercel builds Next.js with the PostgreSQL adapter. No external
+site project or chat session is required. See [contributor checks](CONTRIBUTING.md)
+and the [Preview recovery procedure](docs/preview-recovery.md). Keep the database
+URL in the hosting provider's server-only secret store.
