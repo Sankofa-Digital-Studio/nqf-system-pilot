@@ -1,0 +1,12 @@
+changelog:
+  categories:
+    - title: Safety and security
+      labels: [security]
+    - title: Fixes
+      labels: [bug]
+    - title: Features
+      labels: [enhancement]
+    - title: Documentation and verification
+      labels: [documentation, uat]
+    - title: Additional changes
+      labels: ["*"]

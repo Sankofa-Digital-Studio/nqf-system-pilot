@@ -44,6 +44,7 @@ function fixture(url, error) {
   deps['./bridge5-postgres'] = compile('lib/bridge5-postgres.ts');
   deps['cloudflare:workers'] = compile('lib/cloudflare-workers-vercel-shim.ts');
   deps['@/lib/bridge5-auth'] = compile('lib/bridge5-auth.ts');
+  state.database = () => deps['cloudflare:workers'].env.DB;
   state.get = compile('app/api/health/route.ts').GET;
   return state;
 }
@@ -61,6 +62,9 @@ test('missing binding fails closed without a query', async () => {
 });
 test('pooler uses verified TLS and strips conflicting options', () => {
   const state = fixture(pooler + '?ssl=false&sslmode=disable&sslcert=a&sslkey=b&sslrootcert=c&sslnegotiation=d&application_name=fixture');
+  const db = state.database();
+  assert.ok(db);
+  assert.equal(state.database(), db);
   const o = state.options;
   assert.deepEqual(o.ssl, { rejectUnauthorized: true, ca: state.ca });
   assert.equal(new X509Certificate(o.ssl.ca).ca, true);
@@ -69,8 +73,11 @@ test('pooler uses verified TLS and strips conflicting options', () => {
 });
 test('direct Supabase uses the CA and unrelated hosts use system trust', () => {
   const state = fixture('postgresql://db.example.supabase.co/postgres');
+  state.database();
   assert.deepEqual(state.options.ssl, { rejectUnauthorized: true, ca: state.ca });
-  assert.deepEqual(fixture('postgresql://db.example.invalid/db').options.ssl, { rejectUnauthorized: true });
+  const other = fixture('postgresql://db.example.invalid/db');
+  other.database();
+  assert.deepEqual(other.options.ssl, { rejectUnauthorized: true });
 });
 test('health SQL qualifies all eight migration tables and returns no records', async () => {
   const state = fixture(pooler);
@@ -97,7 +104,11 @@ test('a connection timeout remains unavailable and is flagged internally', async
   await verify(state, 503);
   assert.deepEqual(state.logs[0][1], { failure: 'unknown', databaseConfigured: true, timedOut: true });
 });
-test('characterize current invalid URL failure during module load', () => {
-  assert.throws(() => fixture('malformed'), { code: 'ERR_INVALID_URL' });
-  // If initialisation is made lazy, change this assertion to require a sanitized 503.
+test('malformed configuration fails inside the route without leaking the input', async () => {
+  const state = fixture('malformed');
+  await verify(state, 503);
+  assert.deepEqual(state.logs, [['Bridge5 health check failed', {
+    failure: 'ERR_INVALID_URL', databaseConfigured: true, timedOut: false
+  }]]);
+  assert.equal(state.queries.length, 0);
 });
