@@ -1,4 +1,5 @@
 'use client';
+import { demoRequest } from '@/lib/bridge5-demo';
 import { FormEvent, useCallback, useEffect, useState, useMemo } from 'react';
 
 type Learner = {
@@ -46,11 +47,11 @@ export default function LecturerControl({ focus = 'cohort' }: { focus?: 'cohort'
   const [activity, setActivity] = useState('Complete the worked no-display example and explain each evidence decision.');
   const [reason, setReason] = useState('Understanding check shows a gap between observation and inference.');
   const [severity, setSeverity] = useState('support');
-  const [dueAt, setDueAt] = useState('2026-11-28');
+  const [dueAt, setDueAt] = useState(() => new Date(Date.now()+7*86400000).toISOString().slice(0,10));
 
   const loadCohort = useCallback(async (signal?: AbortSignal) => {
     try {
-      const response = await fetch('/api/pilot?resource=lecturer_cohort', { signal });
+      const response = await demoRequest('/demo/local?resource=lecturer_cohort', { signal });
       const data = await response.json() as { learners?: Learner[]; message?: string };
       if (!response.ok) throw new Error(data.message || 'Cohort unavailable.');
       if (signal?.aborted) return;
@@ -64,7 +65,7 @@ export default function LecturerControl({ focus = 'cohort' }: { focus?: 'cohort'
   const loadProfile = useCallback(async (id: string, signal?: AbortSignal) => {
     if (!id) return;
     try {
-      const response = await fetch(`/api/pilot?resource=learner_control&learnerId=${encodeURIComponent(id)}`, { signal });
+      const response = await demoRequest(`/demo/local?resource=learner_control&learnerId=${encodeURIComponent(id)}`, { signal });
       const data = await response.json() as Profile & { message?: string };
       if (!response.ok) throw new Error(data.message || 'Learner record unavailable.');
       if (!signal?.aborted) setProfile(data);
@@ -95,14 +96,14 @@ export default function LecturerControl({ focus = 'cohort' }: { focus?: 'cohort'
     setBusy(true);
     setMessage('');
     try {
-      const response = await fetch('/api/pilot', {
+      const response = await demoRequest('/demo/local', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ action, input: { ...actor, ...input } })
       });
       const data = await response.json() as { errors?: string[]; details?: string; message?: string };
       if (!response.ok) throw new Error(data.errors?.join(' ') || data.details || data.message);
-      setMessage('Control saved and added to the learner audit trail.');
+      setMessage('Synthetic control saved to the device-local demonstration.');
       await Promise.all([loadCohort(), loadProfile(selected)]);
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Control could not be saved.');
@@ -130,7 +131,7 @@ export default function LecturerControl({ focus = 'cohort' }: { focus?: 'cohort'
     <div className="body lecturer-control">
       <div className="control-title">
         <div>
-          <p className="kicker">LIVE TVET COHORTS · LECTURER-CONTROLLED</p>
+          <p className="kicker">SYNTHETIC TVET COHORTS · DEMO CONTROLS</p>
           <h2>{focus === 'interventions' ? 'Interventions and warnings' : 'Cohort learning control'}</h2>
           <p>Signals suggest where to look. Lecturer Naledi Dube reviews, assigns, releases, and closes support.</p>
         </div>

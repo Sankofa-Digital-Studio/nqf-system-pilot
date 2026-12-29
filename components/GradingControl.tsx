@@ -1,4 +1,5 @@
 'use client';
+import { demoRequest } from '@/lib/bridge5-demo';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { UAT_COHORT_DATA } from '@/lib/uat-live-data';
 
@@ -46,7 +47,7 @@ export default function GradingControl() {
 
   const load = useCallback(async (signal?: AbortSignal) => {
     try {
-      const response = await fetch(`/api/pilot?resource=learner_control&learnerId=${encodeURIComponent(learnerId)}`, { signal });
+      const response = await demoRequest(`/demo/local?resource=learner_control&learnerId=${encodeURIComponent(learnerId)}`, { signal });
       const data = await response.json() as GradingProfile;
       if (response.ok && !signal?.aborted) setProfile(data);
     } catch {
@@ -64,7 +65,7 @@ export default function GradingControl() {
     setBusy(true);
     setMessage('');
     try {
-      const response = await fetch('/api/pilot', {
+      const response = await demoRequest('/demo/local', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({

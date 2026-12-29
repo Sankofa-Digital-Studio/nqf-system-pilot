@@ -10,6 +10,10 @@ Bridge5 is a local review implementation for formative IT Systems Support practi
 4. Prepare a private JSON record with `email`, `name`, `password`, `role` and `cohort`. Use a unique generated password of at least 16 characters. Pipe the record into `node scripts/provision-bridge5.mjs` and apply the generated SQL to the same database. Keep plaintext and generated SQL outside version control. Provide credentials through the programme's approved channel.
 5. After a lecturer releases formative feedback, open the reviewed practical and assign an active assessor from the same cohort. You can remove that access from the same screen. Disable accounts by setting `active=0` to revoke access immediately.
 
+## Public demonstration
+
+Visit `/demo` to explore four explicitly fictional roles, local learning and review controls. Synthetic controls use a browser-only state key, never the authenticated API or retired `/api/pilot`; no real data, official assessments, mentor signatures or funding submissions. Private sign-in is a separate route. Use only disposable synthetic entries.
+
 ## Access and progress
 
 - Learners access their own activities, scores, coverage and WIL drafts. The signed-in session determines the learner ID.

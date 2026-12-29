@@ -1,4 +1,5 @@
 'use client';
+import { demoRequest } from '@/lib/bridge5-demo';
 
 import React, { useState, useEffect, useMemo } from 'react';
 import { MetricCard } from '@/components/common/MetricCard';
@@ -18,9 +19,9 @@ export function AssessorDashboard({
   const [statusFilter, setStatusFilter] = useState<string>('all');
   const [selectedArtifact, setSelectedArtifact] = useState<UATEvidenceArtifact | null>(null);
 
-  // Load latest live evidence from API if available
+  // Load the saved synthetic browser evidence
   useEffect(() => {
-    fetch('/api/pilot?resource=uat_evidence')
+    demoRequest('/demo/local?resource=uat_evidence')
       .then(res => res.ok ? res.json() as Promise<{ evidence?: UATEvidenceArtifact[] }> : null)
       .then(data => {
         if (data?.evidence?.length) {
@@ -54,67 +55,27 @@ export function AssessorDashboard({
   const sampledCount = evidenceList.filter(e => e.moderationSampled).length;
   const samplePercentage = Math.round((sampledCount / Math.max(1, evidenceList.length)) * 100);
 
-  const handleStamp = async (id: string, newStatus: 'verified_authentic' | 'returned_for_evidence') => {
-    setEvidenceList(prev => prev.map(item => {
-      if (item.id === id) {
-        return {
-          ...item,
-          assessorStampStatus: newStatus,
-          assessorDecision: newStatus === 'verified_authentic' ? 'released' : 'return'
-        };
-      }
-      return item;
-    }));
-
-    if (selectedArtifact && selectedArtifact.id === id) {
-      setSelectedArtifact(prev => prev ? {
-        ...prev,
-        assessorStampStatus: newStatus,
-        assessorDecision: newStatus === 'verified_authentic' ? 'released' : 'return'
-      } : null);
-    }
-
-    try {
-      await fetch('/api/pilot', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          action: 'stamp_evidence',
-          input: { artifactId: id, status: newStatus }
-        })
-      });
-    } catch {}
-
-    const label = newStatus === 'verified_authentic' ? 'verified & stamped authentic' : 'returned for supplementary evidence';
-    toast(`Artifact ${id} ${label} by Registered Assessor Peter Jacobs (#ASS-2024-8841).`, newStatus === 'verified_authentic' ? 'success' : 'warning');
+  const refreshEvidence = async () => {
+    const result = await demoRequest('/demo/local?resource=uat_evidence');
+    if(!result.ok)throw new Error('Synthetic evidence could not be loaded.');
+    const data = await result.json() as {evidence:UATEvidenceArtifact[]};
+    setEvidenceList(data.evidence);
+    setSelectedArtifact(prev => prev ? data.evidence.find(x => x.id === prev.id) ?? null : null);
   };
-
-  const handleToggleModeration = async (id: string) => {
-    let nextVal = false;
-    setEvidenceList(prev => prev.map(item => {
-      if (item.id === id) {
-        nextVal = !item.moderationSampled;
-        return { ...item, moderationSampled: nextVal };
-      }
-      return item;
-    }));
-
-    if (selectedArtifact && selectedArtifact.id === id) {
-      setSelectedArtifact(prev => prev ? { ...prev, moderationSampled: !prev.moderationSampled } : null);
-    }
-
-    try {
-      await fetch('/api/pilot', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          action: 'toggle_moderation',
-          input: { artifactId: id, sampled: nextVal }
-        })
-      });
-    } catch {}
-
-    toast(`Moderation quota updated: ${nextVal ? 'Added to' : 'Removed from'} internal moderation sample.`, 'info');
+  const handleStamp = async (id:string,newStatus:'verified_authentic'|'returned_for_evidence') => {
+    try{
+      const result=await demoRequest('/demo/local',{method:'POST',body:JSON.stringify({action:'stamp_evidence',input:{artifactId:id,status:newStatus}})});
+      if(!result.ok)throw new Error('Synthetic decision not saved.');
+      await refreshEvidence();toast('Simulated assessor decision saved locally; no official signature.','success');
+    }catch{toast('Synthetic decision could not be saved.','warning');}
+  };
+  const handleToggleModeration=async(id:string)=>{
+    const item=evidenceList.find(x=>x.id===id);if(!item)return;
+    try{
+      const result=await demoRequest('/demo/local',{method:'POST',body:JSON.stringify({action:'toggle_moderation',input:{artifactId:id,sampled:!item.moderationSampled}})});
+      if(!result.ok)throw new Error('Synthetic moderation state not saved.');
+      await refreshEvidence();toast('Simulated moderation sample saved locally.','success');
+    }catch{toast('Synthetic moderation could not be saved.','warning');}
   };
 
   return (
@@ -124,21 +85,21 @@ export function AssessorDashboard({
         <MetricCard
           label="Verification Queue"
           value={`${pendingCount} Awaiting Review`}
-          subtext={`${verifiedCount} artifacts verified authentic with cryptographic hash.`}
+          subtext={`${verifiedCount} synthetic artifacts marked reviewed.`}
           badge="Live Queue"
           status={pendingCount > 0 ? "developing" : "secure"}
         />
         <MetricCard
-          label="SETA Audit Compliance"
+          label="Simulated audit indicator"
           value="98.7%"
-          subtext="Adheres to QCTO VARO criteria (Valid, Authentic, Reliable, Current)."
-          badge="Audit Ready"
+          subtext="Illustrative indicator only; no audited compliance claim."
+          badge="Simulation"
           status="secure"
         />
         <MetricCard
           label="Moderation Sample Size"
           value={`${samplePercentage}% (${sampledCount}/${evidenceList.length})`}
-          subtext="Exceeds statutory 20% internal moderator sampling quota."
+          subtext="Illustrative moderation sample; no statutory compliance result."
           badge="Sample Met"
           status="secure"
         />

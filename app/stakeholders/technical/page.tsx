@@ -98,7 +98,7 @@ export default function TechnicalArchitecturePage() {
         }}>
           <div>[1. LEARNER INTERACTION]  → Practical Lab / Logbook Entry (Offline IndexedDB / LocalStorage)</div>
           <div style={{ color: '#ffffff' }}>       │  Hash: sha256(learner_id + timestamp + job_card_data)</div>
-          <div>[2. AUTO-SYNC ENGINE]    → Background Sync Queue → `/api/pilot?action=sync_learner_progress`</div>
+          <div>[2. SYNTHETIC DEMO]      → Device-local controls; no server submission</div>
           <div style={{ color: '#ffffff' }}>       │  Verifies network status &amp; writes to Central Auditable Evidence Vault</div>
           <div>[3. MENTOR SIGN-OFF]     → Host Employer Secure Token → Digital Signature Verification</div>
           <div style={{ color: '#ffffff' }}>       │  Stamp: verified_authentic (Datatec, BCX, Dimension Data)</div>

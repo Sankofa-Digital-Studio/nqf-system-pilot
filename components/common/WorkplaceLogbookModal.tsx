@@ -1,6 +1,7 @@
 'use client';
+import { demoRequest } from '@/lib/bridge5-demo';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { UAT_WORKPLACE_LOGBOOK_ENTRIES, WorkplaceLogbookEntry } from '@/lib/nated-transition-data';
 
 interface WorkplaceLogbookModalProps {
@@ -19,6 +20,13 @@ export function WorkplaceLogbookModal({
   const [entries, setEntries] = useState<WorkplaceLogbookEntry[]>(UAT_WORKPLACE_LOGBOOK_ENTRIES);
   const [selectedLearner, setSelectedLearner] = useState<string>(initialLearnerId);
 
+  useEffect(() => {
+    if(!isOpen)return;
+    let current=true;
+    demoRequest('/demo/local?resource=demo_logbook').then(res=>res.ok?res.json():null).then(data=>{if(current&&Array.isArray(data?.logbook))setEntries(data.logbook);}).catch(()=>{});
+    return ()=>{current=false;};
+  },[isOpen]);
+
   if (!isOpen) return null;
 
   const currentLearnerEntries = entries.filter(e => e.learnerId === selectedLearner);
@@ -27,32 +35,13 @@ export function WorkplaceLogbookModal({
     .filter(e => e.status === 'mentor_approved')
     .reduce((sum, e) => sum + e.hoursLogged, 0);
 
-  const handleApprove = async (id: string) => {
-    setEntries(prev => prev.map(item => {
-      if (item.id === id) {
-        return {
-          ...item,
-          status: 'mentor_approved',
-          verifiedAt: new Date().toISOString()
-        };
-      }
-      return item;
-    }));
-
-    try {
-      await fetch('/api/pilot', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          action: 'sign_logbook_task',
-          input: { taskId: id, status: 'mentor_approved', mentorName: activeEntry.mentorName }
-        })
-      });
-    } catch {}
-
-    if (toast) {
-      toast(`Workplace evidence verified by Corporate Mentor ${activeEntry.mentorName} (${activeEntry.hostEmployer}).`, 'success');
-    }
+  const handleApprove=async(id:string)=>{
+    try{
+      const result=await demoRequest('/demo/local',{method:'POST',body:JSON.stringify({action:'sign_logbook_task',input:{taskId:id,status:'mentor_approved',mentorName:entries.find(item=>item.id===id)?.mentorName}})});
+      if(!result.ok)throw new Error('Synthetic logbook entry not saved.');
+      setEntries(prev=>prev.map(item=>item.id===id?{...item,status:'mentor_approved',verifiedAt:new Date().toISOString()}:item));
+      toast?.('Simulated logbook marker saved locally; not an official mentor signature.','success');
+    }catch{toast?.('Synthetic logbook marker could not be saved.','warning');}
   };
 
   return (

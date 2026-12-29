@@ -1,6 +1,7 @@
 'use client';
+import { demoRequest } from '@/lib/bridge5-demo';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import LecturerControl from '@/components/LecturerControl';
 import GradingControl from '@/components/GradingControl';
 import { MetricCard } from '@/components/common/MetricCard';
@@ -19,15 +20,20 @@ export function LecturerDashboard({
 }: LecturerDashboardProps) {
   const [signals, setSignals] = useState<UATSignal[]>(UAT_SIGNALS_DATA);
 
+  useEffect(() => {
+    let current=true;
+    demoRequest('/demo/local?resource=demo_signals').then(res=>res.ok?res.json():null).then(data=>{if(current&&Array.isArray(data?.signals))setSignals(data.signals);}).catch(()=>{});
+    return ()=>{current=false;};
+  }, [view]);
+
   if (view === 'marking') {
     return <GradingControl />;
   }
 
   const handleSignalAction = async (id: string, action: 'acknowledged' | 'resolved') => {
-    setSignals(prev => prev.map(s => s.id === id ? { ...s, status: action } : s));
     const item = signals.find(s => s.id === id);
     try {
-      await fetch('/api/pilot', {
+      const result=await demoRequest('/demo/local', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
@@ -42,9 +48,10 @@ export function LecturerDashboard({
           }
         })
       });
-    } catch {}
-
-    toast(`Signal ${id} ${action} by Lecturer Naledi Dube.`, 'success');
+      if(!result.ok)throw new Error((await result.json()).message);
+      setSignals(prev => prev.map(s => s.id === id ? { ...s, status: action } : s));
+      toast('Synthetic signal decision saved locally.', 'success');
+    } catch {toast('Synthetic signal decision could not be saved.', 'warning');}
   };
 
   if (view === 'signals') {

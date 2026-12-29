@@ -1,6 +1,7 @@
 'use client';
+import { demoRequest } from '@/lib/bridge5-demo';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { SETA_GRANT_CONTRACT_DATA } from '@/lib/nated-transition-data';
 import { UAT_COHORT_DATA } from '@/lib/uat-live-data';
 
@@ -12,26 +13,22 @@ interface SetaClaimModalProps {
 
 export function SetaClaimModal({ isOpen, onClose, toast }: SetaClaimModalProps) {
   const [claimSubmitted, setClaimSubmitted] = useState(false);
-  const contract = SETA_GRANT_CONTRACT_DATA;
+  const [contract,setContract] = useState(SETA_GRANT_CONTRACT_DATA);
+  useEffect(()=>{
+    if(!isOpen)return;
+    let current=true;
+    demoRequest('/demo/local?resource=demo_contract').then(res=>res.ok?res.json():null).then(data=>{if(current&&data?.contract)setContract(data.contract);}).catch(()=>{});
+    return ()=>{current=false;};
+  },[isOpen]);
 
   if (!isOpen) return null;
 
-  const handleSubmitClaim = async () => {
-    setClaimSubmitted(true);
-    try {
-      await fetch('/api/pilot', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({
-          action: 'claim_tranche',
-          input: { trancheNumber: 2 }
-        })
-      });
-    } catch {}
-
-    if (toast) {
-      toast(`SETA Tranche 2 claim (R180,000.00) generated with 8 verified learner PoE audit certificates.`, 'success');
-    }
+  const handleSubmitClaim=async()=>{
+    try{
+      const result=await demoRequest('/demo/local',{method:'POST',body:JSON.stringify({action:'claim_tranche',input:{trancheNumber:2}})});
+      if(!result.ok)throw new Error('Synthetic tranche not saved.');
+      setClaimSubmitted(true);toast?.('Simulated claim marker saved locally; no funds requested or transferred.','success');
+    }catch{toast?.('Synthetic claim marker could not be saved.','warning');}
   };
 
   return (
