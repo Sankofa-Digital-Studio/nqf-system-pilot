@@ -65,8 +65,8 @@ async function staffWorkspace(account: Account) {
     ? 'a.cohort=?'
     : 'a.cohort=? AND t.rubric IS NOT NULL AND EXISTS(SELECT 1 FROM bridge5_assessor_assignments s WHERE s.assessor_id=? AND s.attempt_id=t.id)';
   const similarity = account.role === 'lecturer'
-    ? 't.fingerprint IS NOT NULL AND EXISTS(SELECT 1 FROM bridge5_attempts other JOIN bridge5_accounts peer ON peer.id=other.learner_id ' +
-      'WHERE other.activity=t.activity AND other.fingerprint=t.fingerprint AND other.learner_id<>t.learner_id AND peer.cohort=a.cohort)'
+    ? 'CASE WHEN t.fingerprint IS NOT NULL AND EXISTS(SELECT 1 FROM bridge5_attempts other JOIN bridge5_accounts peer ON peer.id=other.learner_id ' +
+      'WHERE other.activity=t.activity AND other.fingerprint=t.fingerprint AND other.learner_id<>t.learner_id AND peer.cohort=a.cohort) THEN 1 ELSE 0 END'
     : '0';
   const rows = await db.prepare(
     'SELECT t.id,t.activity,t.evidence,t.automatic,t.rubric,t.review,t.submitted,a.name AS learner,(' + similarity + ') AS similarity ' +

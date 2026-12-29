@@ -191,6 +191,29 @@ async function main() {
 }
 test('upgrading and saving drafts preserves learner and staff progress', main);
 
+test('matching evidence is a numeric cohort-scoped lecturer-only review signal', async () => {
+  const first = await login(issue('match-a', 'learner', 'matching'));
+  const second = await login(issue('match-b', 'learner', 'matching'));
+  const outside = await login(issue('match-outside', 'learner', 'separate'));
+  const third = await login(issue('match-c', 'learner', 'matching'));
+  const lecturer = await login(issue('match-lecturer', 'lecturer', 'matching'));
+  const assessor = await login(issue('match-assessor', 'assessor', 'matching'));
+  const seed = sqlite.prepare('INSERT INTO bridge5_attempts (id,learner_id,activity,answers,evidence,fingerprint,automatic,rubric,submitted) VALUES (?,?,?,?,?,?,?,?,?)');
+  const insert = (id, person, fingerprint, rubric = null) => seed.run(id,person.id,'hardware.long','[]','Synthetic evidence for comparison',fingerprint,40,rubric,5);
+  insert('match-1',first,'test-shared','[20,20,20]');
+  insert('match-2',second,'test-shared');
+  insert('match-3',outside,'test-outside');
+  insert('match-4',third,'test-outside');
+  sqlite.prepare('INSERT INTO bridge5_assessor_assignments(assessor_id,attempt_id) VALUES(?,?)').run(assessor.id,'match-1');
+  const queue = (await (await read(lecturer)).json()).queue;
+  assert.equal(queue.find(row => row.id === 'match-1').similarity,1);
+  assert.equal(queue.find(row => row.id === 'match-2').similarity,1);
+  assert.equal(queue.find(row => row.id === 'match-4').similarity,0);
+  assert.equal(queue.some(row => row.id === 'match-3'),false);
+  const assigned = (await (await read(assessor)).json()).queue;
+  assert.equal(assigned.find(row => row.id === 'match-1').similarity,0);
+});
+
 test('signed webhook travels from lecturer release to the local mock', async t => {
   const { createMockReceiver, deliverPending, sign } = await import('../scripts/bridge5-webhook-pilot.mjs');
   const learner = await login(issue('pilot-learner', 'learner', 'webhook'));

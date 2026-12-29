@@ -30,9 +30,11 @@ Start by agreeing a versioned evidence schema with both teams. Keep learner iden
 
 ## Progress regression check
 
-Run `node --test tests/bridge5-progress.test.cjs` from the checkout. It upgrades synthetic records from the prior migration and checks that grades, feedback, coverage, staff access and WIL drafts survive. It also checks retakes and stale draft writes without changing the local pilot database.
+Run `node --test tests/*.test.cjs` from the checkout. The suite includes progress, adapter, Preview, cache, static-assets and source-secret checks. CI also requires `npm audit --audit-level=high`. It upgrades synthetic records from the prior migration and checks that grades, feedback, coverage, staff access and WIL drafts survive. It also checks retakes and stale draft writes without changing the local pilot database.
 
 ## Planning and decisions
+
+Read the [product requirements and release sequence](docs/PRD.md), [mobile handoff](docs/bridge5-mobile-handoff.md) and [PostgreSQL operational boundary](db/postgres/README.md). The active roadmap and backlog remain in Issue #5; physical testing occurs after the non-device gates.
 
 [Bridge5 planning review and history](https://github.com/Sankofa-Digital-Studio/nqf-system-pilot/issues/5) is the maintained planning record. It links the historical versions and tracks verification and updates outside the code tree.
 

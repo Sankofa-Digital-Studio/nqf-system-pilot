@@ -40,6 +40,8 @@ jobs:
       - name: Install dependencies
         id: install
         run: npm ci --no-audit --no-fund
+      - name: Dependency security gate (all locked dependencies, high and critical)
+        run: npm audit --audit-level=high
       - name: Lint
         run: npm run lint
       - name: Bridge5 regressions
