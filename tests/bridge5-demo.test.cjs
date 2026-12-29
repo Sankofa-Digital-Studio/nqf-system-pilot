@@ -3,7 +3,7 @@ const assert=require('node:assert/strict');
 const {readFileSync}=require('node:fs');
 const ts=require('typescript');
 require.extensions['.ts']=(module,filename)=>module._compile(ts.transpileModule(readFileSync(filename,'utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,filename);
-const {createDemoState,runDemo,demoRequest,demoStorageKey}=require('../lib/bridge5-demo.ts');
+const {createDemoState,runDemo,demoRequest,demoStorageKey,readDemoView}=require('../lib/bridge5-demo.ts');
 
 test('demo controls mutate only disposable synthetic state, validate roles and gate transitions',async()=>{
   const state=createDemoState();const before=JSON.stringify(createDemoState());
@@ -57,4 +57,60 @@ test('demo subscriptions and private route are not wired to retired network endp
   }
   assert.match(readFileSync('app/api/pilot/route.ts','utf8'),/410/);
   assert.doesNotMatch(readFileSync('lib/bridge5-demo.ts','utf8'),/\bfetch\s*\(/);
+});
+
+function mockDemoReads(t, state) {
+  const previous = global.window;
+  const session = new Map();
+  const reads = [];
+  global.window = {
+    location: { pathname: '/demo' },
+    sessionStorage: { getItem: key => session.get(key) ?? null },
+    localStorage: { getItem(key) { reads.push(key); return JSON.stringify(state); } },
+  };
+  t.mock.method(global, 'fetch', () => assert.fail('Unexpected network request'));
+  t.after(() => {
+    global.window = previous;
+    assert.equal(global.fetch.mock.callCount(), 0);
+    assert.ok(reads.every(key => key === demoStorageKey));
+  });
+  return { session, reads };
+}
+
+test('typed demo views enforce the role matrix and ignore private sessions', async t => {
+  const state = createDemoState();
+  const { session, reads } = mockDemoReads(t, state);
+  const roles = { logbook: ['learner', 'assessor', 'provider'], signals: ['lecturer'], contract: ['provider'] };
+  for (const [key, allowed] of Object.entries(roles)) {
+    for (const role of ['learner', 'lecturer', 'assessor', 'provider']) {
+      session.set('b5-session', role + '@bridge5.demo');
+      assert.deepEqual(await readDemoView(key), allowed.includes(role) ? state[key] : null);
+    }
+  }
+  const count = reads.length;
+  session.delete('b5-session');
+  assert.equal(await readDemoView('signals'), null);
+  session.set('b5-session', 'lecturer@example.invalid');
+  assert.equal(await readDemoView('signals'), null);
+  session.set('b5-session', 'lecturer@bridge5.demo');
+  global.window.location.pathname = '/';
+  assert.equal(await readDemoView('signals'), null);
+  assert.equal(reads.length, count);
+});
+
+test('malformed saved views are ignored and an empty signal list remains valid', async t => {
+  const state = createDemoState();
+  const { session } = mockDemoReads(t, state);
+  session.set('b5-session', 'provider@bridge5.demo');
+  state.contract.tranches[0].amount = null;
+  assert.equal(await readDemoView('contract'), null);
+  state.logbook[0].hoursLogged = 'four';
+  assert.equal(await readDemoView('logbook'), null);
+  state.logbook = [];
+  assert.equal(await readDemoView('logbook'), null);
+  session.set('b5-session', 'lecturer@bridge5.demo');
+  state.signals[0].severity = 'invalid';
+  assert.equal(await readDemoView('signals'), null);
+  state.signals = [];
+  assert.deepEqual(await readDemoView('signals'), []);
 });

@@ -1,5 +1,5 @@
 'use client';
-import { demoRequest } from '@/lib/bridge5-demo';
+import { demoRequest, readDemoView } from '@/lib/bridge5-demo';
 
 import React, { useEffect, useState } from 'react';
 import { UAT_WORKPLACE_LOGBOOK_ENTRIES, WorkplaceLogbookEntry } from '@/lib/nated-transition-data';
@@ -21,11 +21,13 @@ export function WorkplaceLogbookModal({
   const [selectedLearner, setSelectedLearner] = useState<string>(initialLearnerId);
 
   useEffect(() => {
-    if(!isOpen)return;
-    let current=true;
-    demoRequest('/demo/local?resource=demo_logbook').then(res=>res.ok?res.json():null).then(data=>{if(current&&Array.isArray(data?.logbook))setEntries(data.logbook);}).catch(()=>{});
-    return ()=>{current=false;};
-  },[isOpen]);
+    if (!isOpen) return;
+    let current = true;
+    readDemoView('logbook').then(logbook => {
+      if (current && logbook) setEntries(logbook);
+    }).catch(() => { /* Keep the current synthetic view. */ });
+    return () => { current = false; };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

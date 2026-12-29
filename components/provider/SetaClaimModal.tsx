@@ -1,5 +1,5 @@
 'use client';
-import { demoRequest } from '@/lib/bridge5-demo';
+import { demoRequest, readDemoView } from '@/lib/bridge5-demo';
 
 import React, { useEffect, useState } from 'react';
 import { SETA_GRANT_CONTRACT_DATA } from '@/lib/nated-transition-data';
@@ -14,12 +14,14 @@ interface SetaClaimModalProps {
 export function SetaClaimModal({ isOpen, onClose, toast }: SetaClaimModalProps) {
   const [claimSubmitted, setClaimSubmitted] = useState(false);
   const [contract,setContract] = useState(SETA_GRANT_CONTRACT_DATA);
-  useEffect(()=>{
-    if(!isOpen)return;
-    let current=true;
-    demoRequest('/demo/local?resource=demo_contract').then(res=>res.ok?res.json():null).then(data=>{if(current&&data?.contract)setContract(data.contract);}).catch(()=>{});
-    return ()=>{current=false;};
-  },[isOpen]);
+  useEffect(() => {
+    if (!isOpen) return;
+    let current = true;
+    readDemoView('contract').then(contract => {
+      if (current && contract) setContract(contract);
+    }).catch(() => { /* Keep the current synthetic view. */ });
+    return () => { current = false; };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 

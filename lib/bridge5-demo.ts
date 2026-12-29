@@ -154,3 +154,48 @@ export async function demoRequest(path:string,init:RequestInit={}):Promise<Respo
     return result;
   }catch{return denied('The device-local simulation could not save or load. No hosted records were changed.',503);}
 }
+
+type DemoViews = Pick<DemoState, 'logbook' | 'signals' | 'contract'>;
+const hasStrings = (row: Dict, ...keys: string[]) => keys.every(key => typeof row[key] === 'string');
+
+// A saved demonstration can contain malformed JSON values even when its version matches.
+const viewChecks: { [K in keyof DemoViews]: (value: unknown) => value is DemoViews[K] } = {
+  logbook(value): value is DemoViews['logbook'] {
+    return Array.isArray(value) && value.length > 0 && value.every(entry => {
+      const row = object(entry);
+      return hasStrings(row, 'id', 'learnerId', 'learnerName', 'hostEmployer', 'mentorName',
+        'mentorDesignation', 'workplaceApprovalNo', 'moduleCode', 'taskTitle', 'evidenceSummary')
+        && Number.isFinite(row.hoursLogged)
+        && valid(row.status, 'logged', 'mentor_approved', 'returned_for_revision')
+        && (row.verifiedAt === undefined || typeof row.verifiedAt === 'string');
+    });
+  },
+  signals(value): value is DemoViews['signals'] {
+    return Array.isArray(value) && value.every(signal => {
+      const row = object(signal);
+      return hasStrings(row, 'id', 'learnerId', 'learnerName', 'topicCode', 'code', 'message', 'createdAt')
+        && valid(row.severity, 'observe', 'support', 'urgent')
+        && valid(row.status, 'open', 'acknowledged', 'resolved');
+    });
+  },
+  contract(value): value is DemoViews['contract'] {
+    const contract = object(value);
+    return hasStrings(contract, 'contractNumber', 'setaName')
+      && valid(contract.programmeType, 'Learnership', 'Apprenticeship', 'Skills Programme')
+      && [contract.totalGrantValue, contract.disbursedValue, contract.claimableValue].every(Number.isFinite)
+      && Array.isArray(contract.tranches) && contract.tranches.every(tranche => {
+        const row = object(tranche);
+        return hasStrings(row, 'milestone', 'evidenceRequired', 'auditVerificationStatus')
+          && [row.trancheNumber, row.amount, row.percentage].every(Number.isFinite)
+          && valid(row.status, 'disbursed', 'claim_ready', 'in_progress');
+      });
+  },
+};
+
+export async function readDemoView<K extends keyof DemoViews>(key: K): Promise<DemoViews[K] | null> {
+  const result = await demoRequest(`/demo/local?resource=demo_${key}`);
+  if (!result.ok) return null;
+  const body = object(await result.json());
+  const value = body[key];
+  return body.ok === true && viewChecks[key](value) ? value : null;
+}

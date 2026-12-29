@@ -1,5 +1,5 @@
 'use client';
-import { demoRequest } from '@/lib/bridge5-demo';
+import { demoRequest, readDemoView } from '@/lib/bridge5-demo';
 
 import React, { useEffect, useState } from 'react';
 import LecturerControl from '@/components/LecturerControl';
@@ -21,9 +21,11 @@ export function LecturerDashboard({
   const [signals, setSignals] = useState<UATSignal[]>(UAT_SIGNALS_DATA);
 
   useEffect(() => {
-    let current=true;
-    demoRequest('/demo/local?resource=demo_signals').then(res=>res.ok?res.json():null).then(data=>{if(current&&Array.isArray(data?.signals))setSignals(data.signals);}).catch(()=>{});
-    return ()=>{current=false;};
+    let current = true;
+    readDemoView('signals').then(signals => {
+      if (current && signals) setSignals(signals);
+    }).catch(() => { /* Keep the current synthetic view. */ });
+    return () => { current = false; };
   }, [view]);
 
   if (view === 'marking') {
@@ -48,7 +50,7 @@ export function LecturerDashboard({
           }
         })
       });
-      if(!result.ok)throw new Error((await result.json()).message);
+      if (!result.ok) throw new Error('Synthetic signal decision rejected.');
       setSignals(prev => prev.map(s => s.id === id ? { ...s, status: action } : s));
       toast('Synthetic signal decision saved locally.', 'success');
     } catch {toast('Synthetic signal decision could not be saved.', 'warning');}
