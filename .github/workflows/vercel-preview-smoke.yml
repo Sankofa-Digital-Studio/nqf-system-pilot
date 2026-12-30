@@ -13,7 +13,7 @@ jobs:
       github.event.deployment.production_environment == false &&
       startsWith(github.event.deployment_status.environment_url, 'https://nqf-system-pilot-') &&
       endsWith(github.event.deployment_status.environment_url, '-sanfoka-digital.vercel.app')
-    uses: Sankofa-Digital-Studio/sankofa-visual-template-library/.github/workflows/reusable-hosted-smoke.yml@dcceedd6a0c3fe49b014f64c82a565dfce2e5c77
+    uses: Sankofa-Digital-Studio/sankofa-visual-template-library/.github/workflows/reusable-hosted-smoke.yml@e0f2e01f3dbff042690b8f7eaafe7ea0cc961ccd
     with:
       base-url: ${{ github.event.deployment_status.environment_url }}
       json-health-path: /api/health
