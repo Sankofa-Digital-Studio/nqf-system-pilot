@@ -101,7 +101,7 @@ jobs:
       contents: read
       issues: write
     steps:
-      - uses: github/issue-labeler@v3.4
+      - uses: github/issue-labeler@v3.5
         with:
           configuration-path: .github/issue-labels.yml
           enable-versioned-regex: '0'
