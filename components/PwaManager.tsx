@@ -163,14 +163,11 @@ export default function PwaManager() {
   return (
     <div
       style={{
-        position: 'fixed',
-        right: '12px',
-        bottom: '12px',
-        left: '12px',
-        zIndex: 60,
+        padding: 'max(10px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 10px max(12px, env(safe-area-inset-left))',
+        overflowWrap: 'anywhere',
         display: 'flex',
         flexDirection: 'column',
-        alignItems: 'flex-end',
+        alignItems: 'center',
         gap: '10px',
         pointerEvents: 'none',
       }}
@@ -192,7 +189,7 @@ export default function PwaManager() {
             gap: '10px',
           }}
         >
-          <p style={{ margin: 0, fontSize: '12px', lineHeight: 1.5 }}>
+          <p style={{ margin: 0, fontSize: '14px', lineHeight: 1.5 }}>
             A newer version of Bridge5 is ready. Save your current work before
             reloading.
           </p>
@@ -201,7 +198,7 @@ export default function PwaManager() {
               type="button"
               onClick={applyUpdate}
               style={{
-                minHeight: '38px',
+                minHeight: '44px',
                 padding: '8px 14px',
                 borderRadius: '8px',
                 border: 0,
@@ -218,7 +215,7 @@ export default function PwaManager() {
               type="button"
               onClick={() => setWaitingWorker(null)}
               style={{
-                minHeight: '38px',
+                minHeight: '44px',
                 padding: '8px 14px',
                 borderRadius: '8px',
                 border: '1px solid rgba(255, 255, 255, 0.25)',
@@ -235,7 +232,7 @@ export default function PwaManager() {
         </section>
       )}
 
-      {installPrompt && (
+      {!waitingWorker && installPrompt && (
         <section
           aria-label="Install Bridge5 app"
           style={{
@@ -267,7 +264,7 @@ export default function PwaManager() {
               type="button"
               onClick={triggerInstall}
               style={{
-                minHeight: '38px',
+                minHeight: '44px',
                 padding: '8px 12px',
                 borderRadius: '8px',
                 border: 0,
@@ -285,8 +282,8 @@ export default function PwaManager() {
               onClick={dismissInstall}
               aria-label="Dismiss install prompt"
               style={{
-                minHeight: '38px',
-                minWidth: '38px',
+                minHeight: '44px',
+                minWidth: '44px',
                 padding: '8px 10px',
                 borderRadius: '8px',
                 border: '1px solid #dce5e2',

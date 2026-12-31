@@ -1,5 +1,5 @@
 "use client";
-import { FormEvent, useState } from "react";
+import { FormEvent, useRef, useState } from "react";
 
 type Account = {
   role: string;
@@ -42,6 +42,7 @@ export default function PilotLogin({
   feedback: string;
   feedbackTone: string;
 }) {
+  const staffSummary = useRef<HTMLButtonElement>(null);
   const learner = accounts[0],
     staff = accounts.slice(1);
   const [mode, setMode] = useState<"learner" | "admin">("learner"),
@@ -134,7 +135,10 @@ export default function PilotLogin({
                 </span>
                 <button
                   className="role-control"
-                  onClick={() => selectMode("admin")}
+                  onClick={() => {
+                    selectMode("admin");
+                    requestAnimationFrame(() => staffSummary.current?.focus());
+                  }}
                   aria-label="Open other role profiles"
                   data-tooltip="Open staff profiles"
                 >
@@ -144,6 +148,7 @@ export default function PilotLogin({
             ) : (
               <section className="admin-roles">
                 <button
+                  ref={staffSummary}
                   className="admin-summary"
                   onClick={() => setAdminOpen(!adminOpen)}
                   aria-expanded={adminOpen}
@@ -174,6 +179,7 @@ export default function PilotLogin({
                         onClick={() => {
                           setSelected(account);
                           setAdminOpen(false);
+                          staffSummary.current?.focus();
                         }}
                       >
                         <b>{account.initials}</b>

@@ -109,3 +109,8 @@ body{font-size:14px;line-height:1.5}.kicker{font-size:10px}.action{min-height:40
   .main:has(.pilot-learner-dashboard) > header .header-actions { flex-wrap: wrap; }
   .pilot-learner-candidate select { width: 100%; }
 }
+
+.login .role-control { width:44px!important; height:44px!important; flex-basis:44px; }
+.login .action, .b5-return { min-height:44px; }
+.b5-return { border:0; background:white; color:var(--green); font-weight:700; padding:10px 16px; cursor:pointer; }
+.login button:focus-visible, .b5-return:focus-visible { outline:3px solid #2975bd; outline-offset:2px; }

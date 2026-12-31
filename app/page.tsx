@@ -23,6 +23,10 @@ async function responseData<T>(response: Response) {
   return data as T;
 }
 
+function PublicLinks() {
+  return <><Link className="b5-header-link" href="/demo">Explore synthetic demo</Link><Link className="b5-header-link" href="/stakeholders">About the pilot</Link></>;
+}
+
 export default function Home() {
   const [account, setAccount] = useState<Identity | null>(null);
   const [starting, setStarting] = useState(true);
@@ -101,7 +105,18 @@ export default function Home() {
     <header className="b5-header"><div className="b5-header-inner">
       <div className="b5-brand"><span className="b5-logo" aria-hidden="true">B5</span><div><strong>Bridge5</strong><small>Systems Support</small></div></div>
       {account ? <div className="b5-header-account"><div><strong>{account.name}</strong><small>{roleName[account.role]}</small></div><button className="b5-button b5-outline" disabled={pending} type="button" onClick={logout}>Sign out</button></div>
-        : <div className="b5-header-account"><Link className="b5-header-link" href="/demo">Explore synthetic demo</Link><Link className="b5-header-link" href="/stakeholders">About the pilot</Link></div>}
+        : <nav aria-label="Pilot navigation" className="b5-public">
+          <div className="b5-header-account"><PublicLinks /></div>
+          <details onKeyDown={event => {
+            if (event.key === 'Escape') {
+              event.currentTarget.open = false;
+              event.currentTarget.querySelector('summary')?.focus();
+            }
+          }}>
+            <summary>Menu</summary>
+            <PublicLinks />
+          </details>
+        </nav>}
     </div></header>
     {account && error && <p className="b5-error b5-global-status" role="alert">{error}</p>}
     {starting ? <main className="b5-main" id="bridge5-content"><p role="status">Opening Bridge5…</p></main>
