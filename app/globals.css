@@ -100,13 +100,13 @@ body{font-size:14px;line-height:1.5}.kicker{font-size:10px}.action{min-height:40
 .pilot-learner-dashboard :focus-visible { outline: 3px solid #cf8a47; outline-offset: 3px; }
 
 @media (max-width: 650px) {
-  .main:has(.pilot-learner-dashboard) > header {
+  .main:has(.pilot-learner-dashboard, .timeline) > header {
     position: static;
     height: auto;
     flex-wrap: wrap;
     align-items: flex-start;
   }
-  .main:has(.pilot-learner-dashboard) > header .header-actions { flex-wrap: wrap; }
+  .main:has(.pilot-learner-dashboard, .timeline) > header .header-actions { flex-wrap: wrap; }
   .pilot-learner-candidate select { width: 100%; }
 }
 
