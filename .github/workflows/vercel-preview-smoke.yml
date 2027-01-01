@@ -6,15 +6,45 @@ on:
 permissions: {}
 
 jobs:
-  smoke:
+  health:
     if: >-
       github.event.deployment_status.state == 'success' &&
       github.event.deployment_status.creator.login == 'vercel[bot]' &&
       github.event.deployment.production_environment == false &&
       startsWith(github.event.deployment_status.environment_url, 'https://nqf-system-pilot-') &&
       endsWith(github.event.deployment_status.environment_url, '-sanfoka-digital.vercel.app')
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Verify Bridge5 readiness before the shared smoke check
+        env:
+          PREVIEW_URL: ${{ github.event.deployment_status.environment_url }}
+        run: |
+          node --input-type=module <<'JS'
+          const origin = process.env.PREVIEW_URL;
+          if (!/^https:\/\/nqf-system-pilot-(?:git-[a-z0-9-]+|[a-z0-9]{9})-sanfoka-digital\.vercel\.app$/.test(origin)
+              || origin.includes('-git-main-')) throw Error('Expected a Bridge5 preview URL.');
+          for (let attempt = 1; attempt <= 3; attempt++) {
+            const r = await fetch(origin + '/api/health', {
+              redirect: 'error', cache: 'no-store', signal: AbortSignal.timeout(12000)
+            });
+            if (r.status >= 500 && attempt < 3) {
+              await r.body?.cancel();
+              await new Promise(resolve => setTimeout(resolve, 1500));
+              continue;
+            }
+            if (r.status !== 200 || !/^application\/json(?:;|$)/i.test(r.headers.get('content-type') || '')
+                || !/(?:^|,)\s*no-store\s*(?:,|$)/i.test(r.headers.get('cache-control') || '')
+                || JSON.stringify(await r.json()) !== '{"status":"ready"}') {
+              throw Error('Bridge5 preview readiness failed (HTTP ' + r.status + ')');
+            }
+            break;
+          }
+          JS
+
+  smoke:
+    needs: health
     uses: Sankofa-Digital-Studio/sankofa-visual-template-library/.github/workflows/reusable-hosted-smoke.yml@e0f2e01f3dbff042690b8f7eaafe7ea0cc961ccd
     with:
       base-url: ${{ github.event.deployment_status.environment_url }}
-      json-health-path: /api/health
       allowed-host-suffix: '-sanfoka-digital.vercel.app'

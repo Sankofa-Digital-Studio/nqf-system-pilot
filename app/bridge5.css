@@ -142,3 +142,20 @@
   .b5-queue-row { grid-template-columns: minmax(0,1fr); }
   .b5-results .b5-split { align-items: flex-start; flex-wrap: wrap; }
 }
+
+.b5-public details { display: none; }
+.b5-public a, .b5-public summary { min-height: 44px; align-content: center; cursor: pointer; }
+.b5-public a { display: block; white-space: normal; overflow-wrap: anywhere; }
+@media (max-width: 46rem) {
+  .b5-header-inner { flex-wrap: wrap; gap: .5rem; }
+  .b5-public { margin-left: auto; min-width: 0; }
+  .b5-public .b5-header-account { display: none; }
+  .b5-public details { display: block; }
+  .b5-public summary { padding: .55rem .85rem; background: var(--b5-accent); color: white; border-radius: .6rem; font-weight: 700; }
+  .b5-public:has(details[open]) { flex-basis: 100%; }
+  .b5-public a { padding: .6rem; border-bottom: 1px solid var(--b5-line); }
+  .b5-landing { gap: 1rem; padding-block: 1rem; overflow-wrap: anywhere; }
+  .b5-landing .b5-signin { grid-row: 1; padding: 1.1rem; }
+  .b5-landing .b5-intro { padding: 1.15rem; gap: .7rem; grid-template-columns: minmax(0,1fr); }
+  .b5-form, .b5-form label { grid-template-columns: minmax(0,1fr); min-width: 0; }
+}
